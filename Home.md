@@ -100,3 +100,5 @@ accordingly. The broker has 3 functions at the moment. It can a single field to 
 the database, or return a list of all the groups with cluster scores. In order to return data, the broker is fed a
 unidirectional multiprocessing Pipe, which sends data directly to the thread that made the request. This allows all the
 threads to talk to the broker without there being confusion over which thread it is responding to.
+
+[![Alt text](https://img.youtube.com/vi/52STQpKv8j4/0.jpg)](https://www.youtube.com/watch?v=52STQpKv8j4)
