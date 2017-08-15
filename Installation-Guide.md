@@ -13,4 +13,34 @@ When you are done with RDMCL for the day, you can easily go back to your origina
 
 `$: source deactivate`
 
-## Getting a copy of RD-MCL
+## Installing on Linux or Mac OS X
+#### Quirks on Linux
+If running a Debian/Ubuntu-based linux distribution, ensure `python-dev` is installed:
+
+`$: sudo apt-get update; sudo apt-get install python-dev`
+
+#### Quirks on Mac
+If you are relatively new to scientific computing and are working on a Mac, you will probably need to install the OS X developer tools called 'XCode'. There is a step-by-step guide [here](http://railsapps.github.io/xcode-command-line-tools.html).
+
+#### The rest is the same on Mac or Linux
+Assuming you have set up Anaconda, use the program 'pip' to download/install RD-MCL and all its dependencies
+
+`$: pip install rdmcl`
+
+Then run the rdmcl setup script, which will perform a few additional installation steps:
+
+`$: rdmcl -setup`
+
+Now RD-MCL should run from your command line! Try it out:
+
+`$: rdmcl -h`
+
+## Installing from GitHub
+Alternatively, you can clone or [fork](https://help.github.com/articles/fork-a-repo/) the git repository and run the setup.py script manually. You may need to install dependencies individually if going this route; pay attention to any error messages thrown by setup.py, and use pip or conda to install the problem packages.
+
+```bash
+$: git clone https://github.com/biologyguy/RD-MCL.git
+$: cd RD-MCL
+$: python3 setup.py install clean
+$: rdmcl -setup
+```
