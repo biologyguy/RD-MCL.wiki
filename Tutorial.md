@@ -65,7 +65,7 @@ DbBuddy> write hsap_casps.gb
 DbBuddy> quit
 ```
 
-We are starting with the human sequences because they are well curated. As stated in the [preamble](Tutorial#Preamble), the catalytic CASc domain is the common feature we will use to designate a sequence as belonging to the family we are currently sub-classifying, so let's us [SeqBuddy](https://github.com/biologyguy/BuddySuite/wiki/SeqBuddy) to pull those specific regions out of the sequences we just downloaded and push them into a FASTA file.
+We are starting with the human sequences because they are well curated. As stated in the [preamble](Tutorial#preamble), the catalytic CASc domain is the common feature we will use to designate a sequence as belonging to the family we are currently sub-classifying, so let's us [SeqBuddy](https://github.com/biologyguy/BuddySuite/wiki/SeqBuddy) to pull those specific regions out of the sequences we just downloaded and push them into a FASTA file.
 
 ```bash
 $: seqbuddy hsap_casps.gb --extract_feature_sequences --out_format fasta > hsap_casps.fa
@@ -162,13 +162,45 @@ Eukaryota    1972
  | | |Mollusca    38
 ```
 
-Of the 1972 records in our sample so far, 1427 (~72%) are coming from Chordates. This isn't hugely surprising given the current bias towards Vertebrates in our public sequencing efforts, but we might be missing sequences because our starting seed sample was human. Let's grab a set of caspases from a representative species in each Phylum listed above:
+Of the 1972 records in our sample so far, 1427 (~72%) are coming from Chordates. This isn't hugely surprising given the current bias towards Vertebrates in our public sequencing efforts, but we might be missing sequences because our starting seed sample was human. Let's grab a set of caspases from a representative species in each Phylum listed above (repeat the following for each Phylum, choosing a species with reasonable number sequences):
 
 ```bash
-$: seqbuddy refseq_casps.gb --keep_taxa Echinodermata | split_gb_by_taxa
+$: seqbuddy refseq_casps.gb --keep_taxa Echinodermata | split_gb_by_taxa -l 0
 
+Eukaryota    27
+ |Metazoa    27
+ | |Echinodermata    27
+ | | |Eleutherozoa    27
+ | | | |Asterozoa    5
+ | | | | |Asteroidea    5
+ | | | | | |Valvatacea    5
+ | | | | | | |Valvatida    5
+ | | | | | | | |Acanthasteridae    5
+ | | | | | | | | |Acanthaster    5
+ | | | |Echinozoa    22
+ | | | | |Echinoidea    22
+ | | | | | |Euechinoidea    22
+ | | | | | | |Echinacea    22
+ | | | | | | | |Echinoida    22
+ | | | | | | | | |Strongylocentrotidae    22
+ | | | | | | | | | |Strongylocentrotus    22
+
+$ seqbuddy refseq_casps.gb --keep_taxa Acanthaster >> subset_casp_seeds.gb
 
 ```
+
+For this example, the following species were chosen:
+
+**Phylum** | **Species** | **# Seqs**
+---------- | ----------- | ----------
+Echinodermata   | Acanthaster    | 5
+Porifera        | Amphimedon     | 20
+Platyhelminthes | Schistosoma    | 5
+Hemichordata    | Saccoglossus   | 9
+Cnidaria        | Exaiptasia     | 7
+Chordata        | Ciona          | 9
+Ecdysozoa       | Caenorhabditis | 5
+Lophotrochozoa  | Octopus        | 6
 
 
 [//]: # (A tree with the CASc domain may place two genes very closely together, but their other domains would push them far apart.) RID-T92YEB5F014
