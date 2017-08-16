@@ -72,5 +72,94 @@ $: seqbuddy hsap_casps.gb --extract_feature_sequences --out_format fasta > hsap_
 
 ```
 
+We now want to BLAST RefSeq for any other sequences containing CASc domains. Navigate to the [NCBI BLASTP web portal](https://blast.ncbi.nlm.nih.gov/Blast.cgi?PROGRAM=blastp&PAGE_TYPE=BlastSearch) and run your search with the following parameters (marked with red arrows):
 
-[//]: # (A tree with the CASc domain may place two genes very closely together, but their other domains would push them far apart.)
+[<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/blastp.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/blastp.png)
+
+You should get back over 4,000 hits. Complete records can be download from the BLAST results page, but it's a bit easier to filter in DatabaseBuddy, so download the CSV hit-table instead:
+
+[<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/blast_result.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/blast_result.png)
+
+Rename the file to something a little more meaningful.
+
+```bash
+$: mv /path/to/Downloads/<name of your file> ./hsap_casc_blast.txt
+```
+
+We can now pull out the accession numbers of all our hits using UNIX commands with a regular expression:
+
+```bash
+$: cut -f2 -d "," hsap_casc_blast.txt | awk 'match($0,"[NX]P_[0-9]+(.[0-9]+)?") {print substr($0,RSTART,RLENGTH)}' | sort | uniq > hsap_casc_blast_accns.txt
+```
+
+Finally, load the accessions up in DatabaseBuddy so we can have a better look at what we found.
+
+```
+$: databasebuddy hsap_casc_blast_accns.txt
+
+DbBuddy> sort organism
+
+DbBuddy> show 100
+```
+
+[<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/db_refseq_res.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/db_refseq_res.png)
+
+Many of the records are alternate splice variants/isoforms, which is not super useful to us. Let's filter out everything except the primary variants, as well as anything marked as partial or LOW QUALITY.
+
+```bash
+DbBuddy> remove "[iI]soform (X1[0-9]|X[2-9])" "[iI]soform (1[0-9]|[2-9])" "[iI]soform [b-zB-Z]"
+
+DbBuddy> remove "LOW QUALITY PROTEIN" "partial"
+
+```
+
+This leaves just under 2,000 sequences.
+
+[<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/db_filter1.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/db_filter1.png)
+
+Once again, fetch the records and save them in GenBank format:
+
+```bash
+DbBuddy> fetch
+
+DbBuddy> format genbank
+
+DbBuddy> write refseq_casps.gb
+
+DbBuddy> quit
+
+```
+
+When you installed RD-MCL, it came pre-packaged with another program called `split_gb_by_taxa`. Use it now to visualize the taxonomic distribution of the records you just curated:
+
+```bash
+$: split_gb_by_taxa refseq_casps.gb -l 3
+
+Eukaryota    1972
+ |Metazoa    1972
+ | |Echinodermata    27
+ | | |Eleutherozoa    27
+ | |Porifera    20
+ | | |Demospongiae    20
+ | |Platyhelminthes    7
+ | | |Trematoda    7
+ | |Hemichordata    9
+ | | |Enteropneusta    9
+ | |Cnidaria    37
+ | | |Anthozoa    36
+ | | |Hydrozoa    1
+ | |Chordata    1427
+ | | |Craniata    1395
+ | | |Cephalochordata    23
+ | | |Tunicata    9
+ | |Ecdysozoa    377
+ | | |Scalidophora    1
+ | | |Nematoda    9
+ | | |Arthropoda    367
+ | |Lophotrochozoa    68
+ | | |Annelida    1
+ | | |Brachiopoda    29
+ | | |Mollusca    38
+```
+
+[//]: # (A tree with the CASc domain may place two genes very closely together, but their other domains would push them far apart.) RID-T92YEB5F014
