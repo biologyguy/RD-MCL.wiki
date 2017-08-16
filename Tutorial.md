@@ -5,10 +5,11 @@ In the following tutorial, we will perform an end-to-end walkthrough of a workfl
 Before we get started, you will need to ensure that:
 
 1) You are working on a *NIX system (most likely Linux or Mac OS X)
-1) You have [installed Python3 and RD-MCL](Installation-Guide)
-1) You have installed [BuddySuite](https://github.com/biologyguy/BuddySuite/wiki/Installation-Guide)
+1) [Python3 and RD-MCL](Installation-Guide) are installed
+1) [BuddySuite](https://github.com/biologyguy/BuddySuite/wiki/Installation-Guide) is installed
+1) An alignment program like [MAFFT](http://mafft.cbrc.jp/alignment/software/) or [Clustal Omega](http://www.clustal.org/omega/) is installed
 1) You have an active internet connection on the machine you will be using to follow along with the tutorial
-1) Having a text editor that you are familiar with is optional, but recommended
+1) Having a GUI text editor that you are familiar with is optional, but recommended
 
 ### Preamble
 We are going to use the [caspases](https://en.wikipedia.org/wiki/Caspase) as our example protein family for this tutorial, because it is widely distributed across the Metazoa, there is significant diversity among the individual proteins, the family as a whole has already enjoyed considerable attention and annotation, and the presence of a CASc domain can be used as the minimum requirement to classify a protein as a caspase. This final point is particularly important, because it constitutes the *human imposed definition* of the family. **Whichever family you choose to study on your own, be very clear about this definition up front!**
@@ -46,7 +47,7 @@ DbBuddy> sort comments
 DbBuddy> show
 ```
 
-Hopefully the DatabaseBuddy commands are intuitive, but if you're feeling lost there is a [BuddySuite tutorial](https://github.com/biologyguy/BuddySuite/wiki/Tutorial) that you may want to go through before continuing here. If all has gone well, you should see similar output as shown below after running the `show` command:
+Hopefully the DatabaseBuddy commands are intuitive, but if you're feeling lost there is a [BuddySuite tutorial](https://github.com/biologyguy/BuddySuite/wiki/Tutorial) that you may want to go through before continuing. If all has gone well, you should see similar output as shown below after running the `show` command:
 
 [<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/db_hsap_casps.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/db_hsap_casps.png)
 
@@ -64,6 +65,12 @@ DbBuddy> write hsap_casps.gb
 DbBuddy> quit
 ```
 
+We are starting with the human sequences because they are well curated. As stated in the [preamble](Tutorial#Preamble), the catalytic CASc domain is the common feature we will use to designate a sequence as belonging to the family we are currently sub-classifying, so let's us [SeqBuddy](https://github.com/biologyguy/BuddySuite/wiki/SeqBuddy) to pull those specific regions out of the sequences we just downloaded and push them into a FASTA file.
+
+```bash
+$: seqbuddy hsap_casps.gb --extract_feature_sequences --out_format fasta > hsap_casps.fa
+
+```
 
 
 [//]: # (A tree with the CASc domain may place two genes very closely together, but their other domains would push them far apart.)
