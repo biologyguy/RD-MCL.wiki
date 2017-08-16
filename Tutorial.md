@@ -78,7 +78,7 @@ We now want to BLAST RefSeq for any other sequences containing CASc domains. Nav
 
 You should get back over 4,000 hits. Complete records can be download from the BLAST results page, but it's a bit easier to filter in DatabaseBuddy, so download the CSV hit-table instead:
 
-[<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/blast_result.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/blast_result.png)
+[<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/blastp_result.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/blastp_result.png)
 
 Rename the file to something a little more meaningful.
 
@@ -161,5 +161,14 @@ Eukaryota    1972
  | | |Brachiopoda    29
  | | |Mollusca    38
 ```
+
+Of the 1972 records in our sample so far, 1427 (~72%) are coming from Chordates. This isn't hugely surprising given the current bias towards Vertebrates in our public sequencing efforts, but we might be missing sequences because our starting seed sample was human. Let's grab a set of caspases from a representative species in each Phylum listed above:
+
+```bash
+$: seqbuddy refseq_casps.gb --keep_taxa Echinodermata | split_gb_by_taxa
+
+
+```
+
 
 [//]: # (A tree with the CASc domain may place two genes very closely together, but their other domains would push them far apart.) RID-T92YEB5F014
