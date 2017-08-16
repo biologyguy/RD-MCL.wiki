@@ -21,12 +21,49 @@ For example, consider the domain architecture of the mammalian caspases below.
 
 <p align="center"><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3347503/">Lavrik and Krammer, <i>Acta Naturae.</i> <b>2009</b> Apr; 1(1): 80–83</a></p>
 
-They all contain large and small catalytic domains, which presumably share homologous residues across most of their lengths, but the N-termini of each protein has some combination of DEDs and CARDs (or nothing at all). Therefore, the the proteins in this 'family' are fusions of several disparate domains, and the community has decided that the catalytically active domains are the most pertinent for naming purposes. But what if the first people to study caspases were only interested in its protein binding properties? What if they decided that CARD domains were the most important feature? There are dozens of [CARD containing proteins](https://en.wikipedia.org/wiki/CARD_domain#List_of_CARD_containing_proteins), so one may argue that the naming convention we currently have is simply a quirk of history.
+They all contain large and small catalytic domains, which presumably share homologous residues across most of their lengths, but the N-termini of each protein has some combination of DEDs and CARDs (or nothing at all). Therefore, the the proteins in this 'family' are fusions of several disparate domains, and the community has decided that the catalytically active domains are the most pertinent for naming purposes. But what if the first people to study caspases were only interested in its protein binding properties? What if they decided that CARD domains were the most important feature? There are dozens of other [CARD containing proteins](https://en.wikipedia.org/wiki/CARD_domain#List_of_CARD_containing_proteins), so one may argue that the naming convention we currently have is simply a quirk of history.
+
+The takeaway message is to not get too hung up on a protein or gene's name, but instead to ask yourself what it is about a particular class of protein that you find the most interesting. What defining features are homologous across all (or most) of the 'family' you want to study? Once you have answered that question, you are all set to sub-classify them into useful orthogroups.
+
+### Step 1: Acquiring human protein sequences from RefSeq
+We will begin by searching the well-curated [RefSeq database](https://www.ncbi.nlm.nih.gov/refseq/) for human caspase sequences using DatabaseBuddy (part of [BuddySuite](https://github.com/biologyguy/BuddySuite)).
+
+Launch DatabaseBuddy and follow along:
+
+```bash
+$: databasebuddy
+
+DbBuddy> database ncbi_prot
+
+DbBuddy> search (Homo sapiens[Organism]) AND caspase*[Protein Name]
+
+DbBuddy> keep "NP_" "caspase-"
+
+DbBuddy> remove "[iI]soform [b-zB-Z2-9]"
+
+DbBuddy> sort comments
+
+DbBuddy> show
+```
+
+Hopefully the DatabaseBuddy commands are intuitive, but if you're feeling lost there is a [BuddySuite tutorial](https://github.com/biologyguy/BuddySuite/wiki/Tutorial) that you may want to go through before continuing here. If all has gone well, you should see similar output as shown below after running the `show` command:
+
+[<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/db_hsap_casps.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/db_hsap_casps.png)
+
+You'll notice that there are a few duplicate sequences. Let's just remove them manually and then fetch the actual sequences as a GenBank file.
+
+```bash
+DbBuddy> remove 'NP_001244047.1' 'NP_116786.1' 'NP_001253985.1' 'NP_203125.1'
+
+DbBuddy> fetch
+
+DbBuddy> format genbank
+
+DbBuddy> write hsap_casps.gb
+
+DbBuddy> quit
+```
 
 
 
 [//]: # (A tree with the CASc domain may place two genes very closely together, but their other domains would push them far apart.)
-
-
-### Step 1: Acquiring protein sequences from RefSeq
-We will begin by searching the well-curated [RefSeq database](https://www.ncbi.nlm.nih.gov/refseq/) for Caspase sequences using DatabaseBuddy (part of [BuddySuite](https://github.com/biologyguy/BuddySuite)).
