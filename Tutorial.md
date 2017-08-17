@@ -49,7 +49,7 @@ DbBuddy> show
 
 Hopefully the DatabaseBuddy commands are intuitive, but if you're feeling lost there is a [BuddySuite tutorial](https://github.com/biologyguy/BuddySuite/wiki/Tutorial) that you may want to go through before continuing. If all has gone well, you should see similar output as shown below after running the `show` command:
 
-[<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/db_hsap_casps.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/db_hsap_casps.png)
+[<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/db_hsap_casps.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/db_hsap_casps.png)
 
 You'll notice that there are a few duplicate sequences. Let's just remove them manually and then fetch the actual sequences as a GenBank file.
 
@@ -68,28 +68,28 @@ DbBuddy> quit
 We are starting with the human sequences because they are well curated. As stated in the [preamble](Tutorial#preamble), the catalytic CASc domain is the common feature we will use to designate a sequence as belonging to the family we are currently sub-classifying, so let's us [SeqBuddy](https://github.com/biologyguy/BuddySuite/wiki/SeqBuddy) to pull those specific regions out of the sequences we just downloaded and push them into a FASTA file.
 
 ```bash
-$: seqbuddy hsap_casps.gb --extract_feature_sequences --out_format fasta > hsap_casps.fa
+$: seqbuddy hsap_casps.gb --extract_feature_sequences CASc --out_format fasta > hsap_casc.fa
 
 ```
 
 We now want to BLAST RefSeq for any other sequences containing CASc domains. Navigate to the [NCBI BLASTP web portal](https://blast.ncbi.nlm.nih.gov/Blast.cgi?PROGRAM=blastp&PAGE_TYPE=BlastSearch) and run your search with the following parameters (marked with red arrows):
 
-[<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/blastp.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/blastp.png)
+[<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/blastp.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/blastp.png)
 
-You should get back over 4,000 hits. Complete records can be download from the BLAST results page, but it's a bit easier to filter in DatabaseBuddy, so download the CSV hit-table instead:
+You should get back over 50,000 hits from the combined results of all 12 human casc. Complete records can be download from the BLAST results page, but it's a bit easier to filter in DatabaseBuddy, so download the CSV hit-table instead:
 
-[<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/blastp_result.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/blastp_result.png)
+[<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/blastp_result.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/blastp_result.png)
 
 Rename the file to something a little more meaningful.
 
 ```bash
-$: mv /path/to/Downloads/<name of your file> ./hsap_casc_blast.txt
+$: mv /path/to/Downloads/<name of your file> ./hsap_casc_blast.csv
 ```
 
 We can now pull out the accession numbers of all our hits using UNIX commands with a regular expression:
 
 ```bash
-$: cut -f2 -d "," hsap_casc_blast.txt | awk 'match($0,"[NX]P_[0-9]+(.[0-9]+)?") {print substr($0,RSTART,RLENGTH)}' | sort | uniq > hsap_casc_blast_accns.txt
+$: cut -f2 -d "," hsap_casc_blast.csv | awk 'match($0,"[NX]P_[0-9]+(.[0-9]+)?") {print substr($0,RSTART,RLENGTH)}' | sort | uniq > hsap_casc_blast_accns.txt
 ```
 
 Finally, load the accessions up in DatabaseBuddy so we can have a better look at what we found.
@@ -102,7 +102,7 @@ DbBuddy> sort organism
 DbBuddy> show 100
 ```
 
-[<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/db_refseq_res.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/db_refseq_res.png)
+[<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/db_refseq_res.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/db_refseq_res.png)
 
 Many of the records are alternate splice variants/isoforms, which is not super useful to us. Let's filter out everything except the primary variants, as well as anything marked as partial or LOW QUALITY.
 
@@ -113,9 +113,9 @@ DbBuddy> remove "LOW QUALITY PROTEIN" "partial"
 
 ```
 
-This leaves just under 2,000 sequences.
+This leaves just under 3,000 sequences.
 
-[<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/db_filter1.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/db_filter1.png)
+[<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/db_filter1.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/db_filter1.png)
 
 Once again, fetch the records and save them in GenBank format:
 
