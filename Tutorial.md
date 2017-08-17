@@ -65,6 +65,7 @@ DbBuddy> write hsap_casps.gb
 DbBuddy> quit
 ```
 
+### Step 2: BLAST search RefSeq for CASc domains
 We are starting with the human sequences because they are well curated. As stated in the [preamble](Tutorial#preamble), the catalytic CASc domain is the common feature we will use to designate a sequence as belonging to the family we are currently sub-classifying, so let's us [SeqBuddy](https://github.com/biologyguy/BuddySuite/wiki/SeqBuddy) to pull those specific regions out of the sequences we just downloaded and push them into a FASTA file.
 
 ```bash
@@ -86,10 +87,13 @@ Rename the file to something a little more meaningful.
 $: mv /path/to/Downloads/<name of your file> ./hsap_casc_blast.csv
 ```
 
+### Step 3: Filter BLAST hits
 We can now pull out the accession numbers of all our hits using UNIX commands and a regular expression:
 
 ```bash
-$: cut -f2 -d "," hsap_casc_blast.csv | awk 'match($0,"[NX]P_[0-9]+(.[0-9]+)?") {print substr($0,RSTART,RLENGTH)}' | sort | uniq > hsap_casc_blast_accns.txt
+$: cut -f2 -d "," hsap_casc_blast.csv | \
+awk 'match($0,"[NX]P_[0-9]+(.[0-9]+)?") {print substr($0,RSTART,RLENGTH)}' | \
+sort | uniq > hsap_casc_blast_accns.txt
 ```
 
 Finally, load the accessions up in DatabaseBuddy so we can have a better look at what we found.
@@ -130,6 +134,7 @@ DbBuddy> quit
 
 ```
 
+### Step 4: Expand taxonomic coverage of CASc containing proteins 
 When you installed RD-MCL, it came pre-packaged with another program called `split_gb_by_taxa`. Use it now to visualize the taxonomic distribution of the records you just curated:
 
 ```bash
@@ -168,7 +173,7 @@ Bacteria    1
  | | |Rhizobiales    1
 ```
 
-Of the 2961 records, 2550 (~86%) are coming from the Craniata and Arthropoda. This isn't hugely surprising given the current biases in our public sequencing efforts, but we might be missing sequences because our starting seed samples were human. Let's grab a set of caspases from representative species in each Phylum listed above so we can blast RefSeq one more time (repeat the following steps for each Phylum, choosing a species with a reasonable number sequences):
+Of the 2961 records, 2550 (~86%) are coming from the Craniata and Arthropoda. This isn't hugely surprising given the current biases in our public sequencing efforts, but we might be missing sequences because our starting seed samples were human. Let's grab a set of caspases from representative species in each Phylum listed above so we can blast RefSeq one more time (repeat the following steps for each Phylum, choosing a species with a reasonable number of sequences):
 
 ```bash
 $: seqbuddy refseq_casps.gb --keep_taxa Echinodermata | split_gb_by_taxa -l 0
@@ -218,9 +223,11 @@ NOTE: To get *C. elegans*, you will need to pipe the result of `--keep_taxa` on 
 Although most of these 100 records already have a CASc domain annotated, not all of them do and maybe we don't want to rely on previous annotations. Once again, we can turn to BuddySuite and UNIX to extract out the sequences we are interested in.
 
 ```bash
-$: seqbuddy subset_casp_seeds.gb -li | xargs -I{} sh -c "seqbuddy subset_casp_seeds.gb -pr {} | \
+$: seqbuddy subset_casp_seeds.gb -li | \
+xargs -I{} sh -c "seqbuddy subset_casp_seeds.gb -pr {} | \
 seqbuddy -dm > temp; seqbuddy hsap_casps.gb -pr NP_001177945.2 | \
-seqbuddy -efs CASc >> temp; alignbuddy temp -ga clustalo -q | alignbuddy -efs CASc | \
+seqbuddy -efs CASc >> temp; alignbuddy temp -ga clustalo -q | \
+alignbuddy -efs CASc | \
 alignbuddy -dr NP_001177945.2 -q >> CAScs.gb"; rm temp
 ```
 
@@ -239,5 +246,33 @@ There's a lot going on in the previous example, so let's walk through it piece-b
 `alignbuddy -dr NP_001177945.2 -q >> CAScs.gb;` | Delete the human record and append to an output file
 `rm temp` | Tidy up the temporary file
 
+Now run these sequences through BLASTP, just as we did for the human CASc domains, and process the results in exactly the same way.
+
+The final output has the following taxonomic distribution:
+
+```bash
+$: split_gb_by_taxa refseq_casps.gb -l 3
+
+
+```
+
+### Step 5: Select sequences for RD-MCL
+So approximately XXX more sequences were recovered. 
+
+
+### Step 6: Run RD-MCL
+
+
+### Step 7: Visualize RD-MCL results
+
+
+### Step 8: Assign orthogroup names
+
+
+### Step 9: Assign the sequences not included in RD-MCL to the correct orthogroups
+
+
 
 [//]: # (A tree with the CASc domain may place two genes very closely together, but their other domains would push them far apart.) RID-T92YEB5F014
+
+TBVDYKHG014
