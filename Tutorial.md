@@ -1,6 +1,19 @@
 # Curating putative orthogroups with RD-MCL
 In the following tutorial, we will perform an end-to-end walkthrough of a workflow that can ultimately leave you with high quality orthogroup assignments for a gene family.
 
+### Table of Contents
+- [Setup](#setup)
+- [Preamble](#preamble)
+- [Step 1](#step-1-acquiring-human-protein-sequences-from-refseq): Acquiring human protein sequences from RefSeq
+- [Step 2](#step-2-blast-search-refseq-for-casc-domains): BLAST search RefSeq for CASc domains
+- [Step 3](#step-3-filter-blast-hits): Filter BLAST hits
+- [Step 4](#step-4-expand-taxonomic-coverage-of-casc-containing-proteins): Expand taxonomic coverage of CASc containing proteins
+- [Step 5](#step-5-select-sequences-for-rd-mcl): Select sequences for RD-MCL
+- [Step 6](#step-6-run-rd-mcl): Run RD-MCL
+- [Step 7](#step-7-visualize-rd-mcl-results): Visualize RD-MCL results
+- [Step 8](#step-8-assign-orthogroup-names): Assign orthogroup names
+- [Step 9](#step-9-assign-the-sequences-not-included-in-rd-mcl-to-the-correct-orthogroups): Assign the sequences not included in RD-MCL to the correct orthogroups
+
 ### Setup
 Before we get started, you will need to ensure that:
 
@@ -27,6 +40,7 @@ They all contain large and small catalytic domains, which presumably share homol
 The takeaway message is to not get too hung up on a protein or gene's name, but instead to ask yourself what it is about a particular class of protein that you find the most interesting. What defining features are homologous across all (or most) of the 'family' you want to study? Once you have answered that question, you are all set to sub-classify them into useful orthogroups.
 
 ### Step 1: Acquiring human protein sequences from RefSeq
+
 We will begin by searching the well-curated [RefSeq database](https://www.ncbi.nlm.nih.gov/refseq/) for human caspase sequences using DatabaseBuddy (part of [BuddySuite](https://github.com/biologyguy/BuddySuite)).
 
 Launch DatabaseBuddy and follow along:
