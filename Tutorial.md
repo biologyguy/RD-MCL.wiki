@@ -135,55 +135,63 @@ When you installed RD-MCL, it came pre-packaged with another program called `spl
 ```bash
 $: split_gb_by_taxa refseq_casps.gb -l 3
 
-Eukaryota    1972
- |Metazoa    1972
- | |Echinodermata    27
- | | |Eleutherozoa    27
- | |Porifera    20
- | | |Demospongiae    20
- | |Platyhelminthes    7
- | | |Trematoda    7
- | |Hemichordata    9
- | | |Enteropneusta    9
- | |Cnidaria    37
- | | |Anthozoa    36
- | | |Hydrozoa    1
- | |Chordata    1427
- | | |Craniata    1395
- | | |Cephalochordata    23
- | | |Tunicata    9
- | |Ecdysozoa    377
- | | |Scalidophora    1
- | | |Nematoda    9
- | | |Arthropoda    367
- | |Lophotrochozoa    68
- | | |Annelida    1
- | | |Brachiopoda    29
- | | |Mollusca    38
+Eukaryota    2960
+ |Metazoa    2960
+ | |Echinodermata    43
+ | | |Eleutherozoa    43
+ | |Porifera    32
+ | | |Demospongiae    32
+ | |Platyhelminthes    8
+ | | |Trematoda    8
+ | |Hemichordata    17
+ | | |Enteropneusta    17
+ | |Placozoa    1
+ | | |Trichoplax    1
+ | |Cnidaria    82
+ | | |Anthozoa    60
+ | | |Hydrozoa    22
+ | |Chordata    2016
+ | | |Craniata    1959
+ | | |Cephalochordata    42
+ | | |Tunicata    15
+ | |Ecdysozoa    611
+ | | |Scalidophora    4
+ | | |Nematoda    16
+ | | |Arthropoda    591
+ | |Lophotrochozoa    150
+ | | |Annelida    7
+ | | |Brachiopoda    46
+ | | |Mollusca    97
+Bacteria    1
+ |Proteobacteria    1
+ | |Alphaproteobacteria    1
+ | | |Rhizobiales    1
 ```
 
-Of the 1972 records in our sample so far, 1427 (~72%) are coming from Chordates. This isn't hugely surprising given the current bias towards Vertebrates in our public sequencing efforts, but we might be missing sequences because our starting seed sample was human. Let's grab a set of caspases from a representative species in each Phylum listed above (repeat the following for each Phylum, choosing a species with reasonable number sequences):
+Of the 2961 records, 2550 (~86%) are coming from the Craniata and Arthropoda. This isn't hugely surprising given the current biases in our public sequencing efforts, but we might be missing sequences because our starting seed samples were human. Let's grab a set of caspases from a representative species in each Phylum listed above so we can blast RefSeq one more time (repeat the following steps for each Phylum, choosing a species with a reasonable number sequences):
 
 ```bash
 $: seqbuddy refseq_casps.gb --keep_taxa Echinodermata | split_gb_by_taxa -l 0
 
-Eukaryota    27
- |Metazoa    27
- | |Echinodermata    27
- | | |Eleutherozoa    27
- | | | |Asterozoa    5
- | | | | |Asteroidea    5
- | | | | | |Valvatacea    5
- | | | | | | |Valvatida    5
- | | | | | | | |Acanthasteridae    5
- | | | | | | | | |Acanthaster    5
- | | | |Echinozoa    22
- | | | | |Echinoidea    22
- | | | | | |Euechinoidea    22
- | | | | | | |Echinacea    22
- | | | | | | | |Echinoida    22
- | | | | | | | | |Strongylocentrotidae    22
- | | | | | | | | | |Strongylocentrotus    22
+Eukaryota    43
+ |Metazoa    43
+ | |Echinodermata    43
+ | | |Eleutherozoa    43
+ | | | |Asterozoa    10
+ | | | | |Asteroidea    10
+ | | | | | |Valvatacea    10
+ | | | | | | |Valvatida    10
+ | | | | | | | |Acanthasteridae    10
+ | | | | | | | | |Acanthaster    10
+ | | | | | | | | | |planci    10
+ | | | |Echinozoa    33
+ | | | | |Echinoidea    33
+ | | | | | |Euechinoidea    33
+ | | | | | | |Echinacea    33
+ | | | | | | | |Echinoida    33
+ | | | | | | | | |Strongylocentrotidae    33
+ | | | | | | | | | |Strongylocentrotus    33
+ | | | | | | | | | | |purpuratus    33
 
 $ seqbuddy refseq_casps.gb --keep_taxa Acanthaster >> subset_casp_seeds.gb
 
@@ -193,14 +201,19 @@ For this example, the following species were chosen:
 
 **Phylum** | **Species** | **# Seqs**
 ---------- | ----------- | ----------
-Echinodermata   | Acanthaster    | 5
-Porifera        | Amphimedon     | 20
-Platyhelminthes | Schistosoma    | 5
-Hemichordata    | Saccoglossus   | 9
-Cnidaria        | Exaiptasia     | 7
-Chordata        | Ciona          | 9
-Ecdysozoa       | Caenorhabditis | 5
-Lophotrochozoa  | Octopus        | 6
+Echinodermata   | *Acanthaster planci*       | 10
+Porifera        | *Amphimedon queenslandica* | 32
+Chordata        | *Ciona intestinalis*       | 15
+Lophotrochozoa  | *Lottia gigantea*          | 9
+Cnidaria        | *Nematostella vectensis*   | 4
+Platyhelminthes | *Opisthorchis viverrini*   | 3
+Hemichordata    | *Saccoglossus kowalevskii* | 17
+Ecdysozoa       | *Caenorhabditis elegans*   | 9
+Placozoa        | *Trichoplax adhaerens*     | 1
+
+NOTE: To get *C. elegans*, you will need to pipe the result of `--keep_taxa` on the genus name to another call on the species name, because there is a species of *Drosophila* that is also called *elegans* 
+
+`seqbuddy refseq_casps.gb --keep_taxa Caenorhabditis | seqbuddy --keep_taxa elegans >> subset_casp_seeds.gb`
 
 
 [//]: # (A tree with the CASc domain may place two genes very closely together, but their other domains would push them far apart.) RID-T92YEB5F014
