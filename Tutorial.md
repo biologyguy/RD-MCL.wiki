@@ -7,7 +7,7 @@ Before we get started, you will need to ensure that:
 1) You are working on a *NIX system (most likely Linux or Mac OS X)
 1) [Python3 and RD-MCL](Installation-Guide) are installed
 1) [BuddySuite](https://github.com/biologyguy/BuddySuite/wiki/Installation-Guide) is installed
-1) An alignment program like [MAFFT](http://mafft.cbrc.jp/alignment/software/) or [Clustal Omega](http://www.clustal.org/omega/) is installed
+1) The alignment program [Clustal Omega](http://www.clustal.org/omega/) is installed 
 1) You have an active internet connection on the machine you will be using to follow along with the tutorial
 1) Having a GUI text editor that you are familiar with is optional, but recommended
 
@@ -76,7 +76,7 @@ We now want to BLAST RefSeq for any other sequences containing CASc domains. Nav
 
 [<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/blastp.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/blastp.png)
 
-You should get back over 50,000 hits from the combined results of all 12 human casc. Complete records can be download from the BLAST results page, but it's a bit easier to filter in DatabaseBuddy, so download the CSV hit-table instead:
+You should get back over 50,000 hits from the combined results of all 12 human CASc domains. Complete records can be download from the BLAST results page but it's easier to filter in DatabaseBuddy, so download the CSV hit-table instead:
 
 [<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/blastp_result.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/blastp_result.png)
 
@@ -86,7 +86,7 @@ Rename the file to something a little more meaningful.
 $: mv /path/to/Downloads/<name of your file> ./hsap_casc_blast.csv
 ```
 
-We can now pull out the accession numbers of all our hits using UNIX commands with a regular expression:
+We can now pull out the accession numbers of all our hits using UNIX commands and a regular expression:
 
 ```bash
 $: cut -f2 -d "," hsap_casc_blast.csv | awk 'match($0,"[NX]P_[0-9]+(.[0-9]+)?") {print substr($0,RSTART,RLENGTH)}' | sort | uniq > hsap_casc_blast_accns.txt
@@ -168,7 +168,7 @@ Bacteria    1
  | | |Rhizobiales    1
 ```
 
-Of the 2961 records, 2550 (~86%) are coming from the Craniata and Arthropoda. This isn't hugely surprising given the current biases in our public sequencing efforts, but we might be missing sequences because our starting seed samples were human. Let's grab a set of caspases from a representative species in each Phylum listed above so we can blast RefSeq one more time (repeat the following steps for each Phylum, choosing a species with a reasonable number sequences):
+Of the 2961 records, 2550 (~86%) are coming from the Craniata and Arthropoda. This isn't hugely surprising given the current biases in our public sequencing efforts, but we might be missing sequences because our starting seed samples were human. Let's grab a set of caspases from representative species in each Phylum listed above so we can blast RefSeq one more time (repeat the following steps for each Phylum, choosing a species with a reasonable number sequences):
 
 ```bash
 $: seqbuddy refseq_casps.gb --keep_taxa Echinodermata | split_gb_by_taxa -l 0
@@ -193,14 +193,14 @@ Eukaryota    43
  | | | | | | | | | |Strongylocentrotus    33
  | | | | | | | | | | |purpuratus    33
 
-$ seqbuddy refseq_casps.gb --keep_taxa Acanthaster >> subset_casp_seeds.gb
+$ seqbuddy refseq_casps.gb --keep_taxa planci >> subset_casp_seeds.gb
 
 ```
 
 For this example, the following species were chosen:
 
-**Phylum** | **Species** | **# Seqs**
----------- | ----------- | ----------
+**Phylum**      | **Species**                | **# Seqs**
+--------------- | -------------------------- | ----------
 Echinodermata   | *Acanthaster planci*       | 10
 Porifera        | *Amphimedon queenslandica* | 32
 Chordata        | *Ciona intestinalis*       | 15
@@ -213,7 +213,31 @@ Placozoa        | *Trichoplax adhaerens*     | 1
 
 NOTE: To get *C. elegans*, you will need to pipe the result of `--keep_taxa` on the genus name to another call on the species name, because there is a species of *Drosophila* that is also called *elegans* 
 
-`seqbuddy refseq_casps.gb --keep_taxa Caenorhabditis | seqbuddy --keep_taxa elegans >> subset_casp_seeds.gb`
+`$: seqbuddy refseq_casps.gb --keep_taxa Caenorhabditis | seqbuddy --keep_taxa elegans >> subset_casp_seeds.gb`
+
+Although most of these 100 records already have a CASc domain annotated, not all of them do and maybe we don't want to rely on previous annotations. Once again, we can turn to BuddySuite and UNIX to extract out the sequences we are interested in.
+
+```bash
+$: seqbuddy subset_casp_seeds.gb -li | xargs -I{} sh -c "seqbuddy subset_casp_seeds.gb -pr {} | \
+seqbuddy -dm > temp; seqbuddy hsap_casps.gb -pr NP_001177945.2 | \
+seqbuddy -efs CASc >> temp; alignbuddy temp -ga clustalo -q | alignbuddy -efs CASc | \
+alignbuddy -dr NP_001177945.2 -q >> CAScs.gb"; rm temp
+```
+
+There's a lot going on in the previous example, so let's walk through it piece-by-piece:
+
+**Command** | **Explanation**
+----------- | ------------
+`seqbuddy subset_casp_seeds.gb -li` &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| Generate a list of all the sequence IDs in our subset
+`xargs -I{} sh -c` | Iteratively apply everything contained inside the following quites to each sequence ID (which is injected into the curly braces ({})
+`seqbuddy subset_casp_seeds.gb -pr {}` | Pull out next the full record out of the subset
+`seqbuddy -dm > temp;` | Delete all metadata and redirect the sequence into a temporary file
+`seqbuddy hsap_casps.gb -pr NP_001177945.2` | Pull out a specific reference human caspase gene
+`seqbuddy -efs CASc >> temp;` | Extract the CASc domain and append to the temporary file
+`alignbuddy temp -ga clustalo -q` | Create an alignment between the two sequences in the temporary file
+`alignbuddy -efs CASc` | Extract the region of the alignment that contains the CASc domain
+`alignbuddy -dr NP_001177945.2 -q >> CAScs.gb;` | Delete the human record and append to an output file
+`rm temp` | Tidy up the temporary file
 
 
 [//]: # (A tree with the CASc domain may place two genes very closely together, but their other domains would push them far apart.) RID-T92YEB5F014
