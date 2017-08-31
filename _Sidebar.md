@@ -1,6 +1,4 @@
 Further Reading
 ===============
-- [[Beginners Guide]]
+- [[Installation Guide]]
 - [[Tutorial]]
-- [[Developers]]
-- [[Troubleshooting]]
