@@ -88,7 +88,7 @@ We now want to use PSI-BLAST to query the RefSeq database for any other sequence
 
 You should get back over 3000 results from the first search, but we then want to iterate the PSI-BLAST a few times to pull out as many as possible. Click the "Go" button to do so:
 
-[<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/blastp.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/psiblast_iterate.png)
+[<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/psiblast_iterate.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/psiblast_iterate.png)
 
 After the fifth iteration, only 5 new records were identified, so we'll call it quits at that point. Complete records can be download from the BLAST results page but it's easier to do our downstream filtering in DatabaseBuddy, so download the CSV hit-table instead:
 
