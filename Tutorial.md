@@ -90,7 +90,7 @@ You should get back over 3000 results from the first search, but we then want to
 
 [<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/psiblast_iterate.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/psiblast_iterate.png)
 
-After the fifth iteration, only 5 new records were identified, so we'll call it quits at that point. Complete records can be download from the BLAST results page but it's easier to do our downstream filtering in DatabaseBuddy, so download the CSV hit-table instead:
+After the fifth iteration, only 5 new records were identified, so we'll call it quits at that point. Download the CSV hit-table instead of complete records, because it's easier to do downstream filtering in DatabaseBuddy:
 
 [<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/blastp_result.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/blastp_result.png)
 
@@ -148,7 +148,7 @@ DbBuddy> quit
 ```
 
 ### Step 4: Select sequences for RD-MCL
-When you installed RD-MCL, it came pre-packaged with another program called `split_gb_by_taxa`. Use it now to visualize the taxonomic distribution of the records you just curated:
+When you installed RD-MCL, it came pre-packaged with another program called `split_gb_by_taxa`. Use it now to visualize the taxonomic distribution of the records you just curated (note that the `-l` flag stands for `--level`, and controls how deeply it goes into the taxonomy):
 
 ```bash
 $: split_gb_by_taxa refseq_casps.gb -l 3
@@ -185,7 +185,85 @@ Eukaryota    2967
  | | |Mollusca    95
 ```
 
+The first thing that should be jumping out at you is how unbalanced the taxonomic distribution is. There is currently a strong bias in our public databases towards vertebrates and to a lesser extent insects, so don't be fooled into thinking there is a dearth of caspases throughout broad swaths of the _Metazoa_; in reality, we just haven't sequenced them yet. 
 
+RD-MCL deals reasonably well with imbalances, but the final results will be cleaner and easier to interpret if we start by focusing on the clades with high coverage. So let's begin by digging deeper into the distribution within the chordates:
+
+```bash
+$: seqbuddy refseq_casps.gb --keep_taxa Chordata | split_gb_by_taxa -l 6
+
+Eukaryota    2008
+ |Metazoa    2008
+ | |Chordata    2008
+ | | |Craniata    1947
+ | | | |Vertebrata    1947
+ | | | | |Chondrichthyes    11
+ | | | | | |Holocephali    8
+ | | | | | |Elasmobranchii    3
+ | | | | |Euteleostomi    1936
+ | | | | | |Actinopterygii    544
+ | | | | | |Lepidosauria    45
+ | | | | | |Coelacanthiformes    10
+ | | | | | |Amphibia    37
+ | | | | | |Archelosauria    477
+ | | | | | |Mammalia    823
+ | | |Cephalochordata    46
+ | | | |Branchiostomidae    46
+ | | | | |Branchiostoma    46
+ | | | | | |belcheri    23
+ | | | | | |floridae    23
+ | | |Tunicata    15
+ | | | |Ascidiacea    15
+ | | | | |Enterogona    15
+ | | | | | |Phlebobranchia    15
+```
+
+Great! It looks like we have three distinct groups within the Euteleostomi with high coverage: the _Actinopterygii_ (fish), _Archelosauria_ (turtles, crocodiles, birds), and _Mammalia_. If you run `split_gb_by_taxa -l 0` on each of these clades in turn and observe the number of genes present in each species, you can get an approximate idea as to how many orthogroups to expect:
+
+```bash
+$: seqbuddy refseq_casps.gb --keep_taxa Archelosauria | split_gb_by_taxa -l 0
+
+...
+ | | | | | | | | | | | | | | |Passeroidea    23
+ | | | | | | | | | | | | | | | |Estrildidae    18
+ | | | | | | | | | | | | | | | | |Estrildinae    18
+ | | | | | | | | | | | | | | | | | |Lonchura    8
+ | | | | | | | | | | | | | | | | | | |striata domestica    8
+ | | | | | | | | | | | | | | | | | |Taeniopygia    10
+ | | | | | | | | | | | | | | | | | | |guttata    10
+ | | | | | | | | | | | | | | | |Fringillidae    5
+ | | | | | | | | | | | | | | | | |Carduelinae    5
+ | | | | | | | | | | | | | | | | | |Serinus    5
+ | | | | | | | | | | | | | | | | | | |canaria    5
+ | | | | | | | | | | | | | | |Paridae    12
+ | | | | | | | | | | | | | | | |Parus    5
+ | | | | | | | | | | | | | | | | |major    5
+ | | | | | | | | | | | | | | | |Pseudopodoces    7
+ | | | | | | | | | | | | | | | | |humilis    7
+ | | | | | | | |Crocodylia    22
+ | | | | | | | | |Alligatoridae    13
+ | | | | | | | | | |Alligatorinae    13
+ | | | | | | | | | | |Alligator    13
+ | | | | | | | | | | | |mississippiensis    5
+ | | | | | | | | | | | |sinensis    8
+ | | | | | | | | |Longirostres    9
+ | | | | | | | | | |Crocodylidae    5
+ | | | | | | | | | | |Crocodylus    5
+ | | | | | | | | | | | |porosus    5
+ | | | | | | | | | |Gavialidae    4
+...
+```
+
+By my estimation, we should anticipate around 10 orthogroups for each of these clades. Let's prepare each for RD-MCL:
+
+```bash
+$: seqbuddy refseq_casps.gb --keep_taxa Actinopterygii | seqbuddy --prepend_organism --out_format fasta > fish_casps.fa
+
+$: seqbuddy refseq_casps.gb --delete_taxa Taeniopygia | seqbuddy --keep_taxa Archelosauria | seqbuddy --prepend_organism --out_format fasta > bird_casps.fa
+
+$: seqbuddy refseq_casps.gb --keep_taxa Mammalia | seqbuddy --prepend_organism --out_format fasta > mammal_casps.fa
+```
+(Note: _Taeniopygia_ was deleted because it's name clashed with a species in another clade that was less well covered)
 
 
 ### Step 5: Run RD-MCL
