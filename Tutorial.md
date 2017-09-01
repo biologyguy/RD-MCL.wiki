@@ -259,15 +259,28 @@ By my estimation, we should anticipate around 10 orthogroups for each of these c
 ```bash
 $: seqbuddy refseq_casps.gb --keep_taxa Actinopterygii | seqbuddy --prepend_organism --out_format fasta > fish_casps.fa
 
-$: seqbuddy refseq_casps.gb --delete_taxa Taeniopygia | seqbuddy --keep_taxa Archelosauria | seqbuddy --prepend_organism --out_format fasta > bird_casps.fa
+$: seqbuddy refseq_casps.gb --keep_taxa Archelosauria | seqbuddy --delete_taxa Taeniopygia | seqbuddy --prepend_organism --out_format fasta > bird_casps.fa
 
 $: seqbuddy refseq_casps.gb --keep_taxa Mammalia | seqbuddy --prepend_organism --out_format fasta > mammal_casps.fa
 ```
 (Note: _Taeniopygia_ was deleted because it's name clashed with a species in another clade that was less well covered)
 
+We'll also collect the _Arthropoda_ sequences as our fourth group. This one is a little more tricky, becuase of naming conflicts and that fact that over 30% of these sequences are from _Drosophila_ species (too much of a skew for a single genus). In the following commands, the naming conflict is resolved and all Drosophila are stripped out and then _melanogaster_ is put back in.
+
+```bash
+$: seqbuddy refseq_casps.gb --keep_taxa Arthropoda | seqbuddy --delete_taxa Camponotus Drosophilidae > arthropod_casps.gb
+
+$: seqbuddy refseq_casps.gb --keep_taxa melanogaster >> arthropod_casps.gb
+
+$: seqbuddy arthropod_casps.gb --prepend_organism --in_place
+
+$ seqbuddy arthropod_casps.gb --screw_formats fasta --in_place
+```
 
 ### Step 5: Run RD-MCL
+RD-MCL builds all-by-all similarity graphs among the sequences it is provided, and this step can become very computationally expensive as the number of sequences grows. Unfortunately, these types of problems grow quadratically, so doubling the number of sequences at minimum quadruples the runtime. On my workstation, which runs 12 hyper-threaded processors, I can process 100 sequences in two hours or so; 800 sequences takes over a week.
 
+The good news is that the program is parallelizable on a cluster. 
 
 ### Step 6: Visualize RD-MCL results
 
