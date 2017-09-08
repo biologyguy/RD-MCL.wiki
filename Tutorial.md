@@ -1,4 +1,6 @@
 # Curating putative orthogroups with RD-MCL
+__NOTE:__ This tutorial is not finished yet! The goal is to have it done by Sept. 20th.
+
 In the following tutorial, we will perform an end-to-end walkthrough of a workflow that can ultimately leave you with high quality orthogroup assignments for a gene family.
 
 ### Table of Contents
@@ -278,7 +280,7 @@ $ seqbuddy arthropod_casps.gb --screw_formats fasta --in_place
 ```
 
 ### Step 5: Run RD-MCL
-RD-MCL builds all-by-all similarity graphs among the sequences it is provided, and this step can become very computationally expensive as the number of sequences grows. Unfortunately, these types of problems grow quadratically, so doubling the number of sequences at minimum quadruples the runtime. On my workstation, which runs 12 hyper-threaded processors, I can process 100 sequences in two hours or so; 800 sequences takes over a week.
+RD-MCL builds all-by-all similarity graphs among the sequences it is provided; this step can become very computationally expensive because these types of problems grow quadratically (i.e., doubling the number of sequences quadruples the runtime, at minimum). On my workstation, which runs 12 hyper-threaded processors, I can process 100 sequences in a few hours, while 800 sequences takes more than a week.
 
 The good news is that the program is parallelizable on a cluster. 
 
