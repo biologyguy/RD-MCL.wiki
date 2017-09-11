@@ -40,7 +40,7 @@ For example, consider the domain architecture of the mammalian caspases below.
 
 They all contain large and small catalytic domains, which presumably share homologous residues across most of their lengths, but the N-termini of each protein has some combination of DEDs and CARDs (or nothing at all). Therefore, the proteins in this 'family' are fusions of several disparate domains, and the community has decided that the catalytically active domains are the most pertinent for naming purposes. But what if the first people to study caspases were only interested in its protein binding properties? What if they decided that CARD domains were the most important feature? There are dozens of other [CARD containing proteins](https://en.wikipedia.org/wiki/CARD_domain#List_of_CARD_containing_proteins), so one may argue that the naming convention we currently have is simply a quirk of history.
 
-The takeaway message is to not get too hung up on a protein or gene's name, but instead to ask yourself what it is about a particular class of protein that you find the most interesting. What defining features are homologous across all (or most) of the 'family' you want to study? Once you have answered that question, you are all set to sub-classify them into useful orthogroups.
+The takeaway message is to not get too hung up on a protein or gene's name, but instead to ask yourself what it is about a particular class of protein that you find the most interesting. What defining features are homologous across all of the 'family' you want to study? Once you have answered that question, you are all set to sub-classify them into useful orthogroups.
 
 ### Step 1: Acquiring an initial caspase sequence from RefSeq
 
@@ -58,7 +58,7 @@ DbBuddy> search "(Homo sapiens[Organism]) AND (caspase-1*[Protein Name]) AND (sr
 DbBuddy> show
 ```
 
-If all has gone well, you should see similar output as shown below after running the `show` command:
+If all has gone well, you should see a similar output as shown below after running the `show` command:
 
 [<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/db_hsap_casps.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/db_hsap_casps.png)
 
@@ -267,7 +267,7 @@ $: seqbuddy refseq_casps.gb --keep_taxa Mammalia | seqbuddy --prepend_organism -
 ```
 (Note: _Taeniopygia_ was deleted because it's name clashed with a species in another clade that was less well covered)
 
-We'll also collect the _Arthropoda_ sequences as our fourth group. This one is a little more tricky, becuase of naming conflicts and that fact that over 30% of these sequences are from _Drosophila_ species (too much of a skew for a single genus). In the following commands, the naming conflict is resolved and all Drosophila are stripped out and then _melanogaster_ is put back in.
+We'll also collect the _Arthropoda_ sequences as our fourth group. This one is a little more tricky, because of naming conflicts and the fact that over 30% of these sequences are from _Drosophila_ species (too much of a skew for a single genus if your interested in analyzing the phyla as a whole). In the following commands, the naming conflict is resolved and all Drosophila are stripped out and then _melanogaster_ is put back in.
 
 ```bash
 $: seqbuddy refseq_casps.gb --keep_taxa Arthropoda | seqbuddy --delete_taxa Camponotus Drosophilidae > arthropod_casps.gb
