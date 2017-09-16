@@ -1,7 +1,9 @@
 # Curating putative orthogroups with RD-MCL
 __NOTE:__ This tutorial is not finished yet! The goal is to have it done by Sept. 20th.
 
-In the following tutorial, we will perform an end-to-end walkthrough of a workflow that can ultimately leave you with high quality orthogroup assignments for a gene family.
+In the following tutorial, we will perform an end-to-end walkthrough of a workflow that can ultimately leave you with high quality orthogroup assignments for a gene family. 
+
+A quick note right up front; RD-MCL is computationally intensive – Some of the examples below could take over a week to run on a basic workstation. All of the results files are stored in the GitHub repository and links are provided in the appropriate sections below, so feel free to terminate jobs after you learn how to get them running and just grab the final output so you can carry on. Now without further ado, the tutorial! 
 
 ### Table of Contents
 - [Setup](#setup)
@@ -62,7 +64,7 @@ If all has gone well, you should see a similar output as shown below after runni
 
 [<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/db_hsap_casps.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/db_hsap_casps.png)
 
-You'll notice that our search has pulled in a few more sequences than we wanted, but NP_116764.2 (highlighted) looks like primary isoform we would want to use, so 'keep' that one and fetch the sequence as a GenBank file.
+You'll notice that our search has pulled in a few more sequences than we wanted, but NP_116764.2 (highlighted) looks like the primary isoform we would want to use, so 'keep' that one and fetch the sequence as a GenBank file.
 
 ```bash
 DbBuddy> keep "NP_116764.2"
@@ -136,6 +138,17 @@ This leaves just under 3,000 sequences.
 
 [<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/db_filter1.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/db_filter1.png)
 
+If we sort the records from largest to smallest, we also see a few that are very large. The average caspase is less than 400 residues, so let's filter out the thirty-ish sequences that are greater than 1000 residues. RD-MCL may still run fine if you leave these sequences in, but the long stretches of non-homologous residues could throw off the multiple sequence aligner, which would reduce the accuracy of the underlying similarity score calculations.
+
+```bash
+DbBuddy> sort length reverse
+
+DbBuddy> show 100
+
+DbBuddy> remove (length>1000)
+
+```
+
 Once again, fetch the records and save them in GenBank format:
 
 ```bash
@@ -155,36 +168,33 @@ When you installed RD-MCL, it came pre-packaged with another program called `spl
 ```bash
 $: split_gb_by_taxa refseq_casps.gb -l 3
 
-Eukaryota    2967
- |Cryptophyta    1
- | |Pyrenomonadales    1
- | | |Geminigeraceae    1
- |Metazoa    2966
- | |Echinodermata    42
- | | |Eleutherozoa    42
- | |Porifera    32
- | | |Demospongiae    32
+Eukaryota    2957
+ |Metazoa    2957
+ | |Hemichordata    18
+ | | |Enteropneusta    18
+ | |Porifera    30
+ | | |Demospongiae    30
  | |Platyhelminthes    8
  | | |Trematoda    8
- | |Hemichordata    16
- | | |Enteropneusta    16
+ | |Echinodermata    42
+ | | |Eleutherozoa    42
  | |Placozoa    1
  | | |Trichoplax    1
- | |Cnidaria    86
- | | |Anthozoa    64
+ | |Cnidaria    81
+ | | |Anthozoa    59
  | | |Hydrozoa    22
- | |Chordata    2008
- | | |Craniata    1947
- | | |Cephalochordata    46
+ | |Chordata    1996
+ | | |Craniata    1943
+ | | |Cephalochordata    38
  | | |Tunicata    15
+ | |Lophotrochozoa    156
+ | | |Brachiopoda    42
+ | | |Annelida    5
+ | | |Mollusca    109
  | |Ecdysozoa    625
  | | |Scalidophora    4
- | | |Nematoda    17
- | | |Arthropoda    604
- | |Lophotrochozoa    148
- | | |Annelida    6
- | | |Brachiopoda    47
- | | |Mollusca    95
+ | | |Nematoda    16
+ | | |Arthropoda    605
 ```
 
 The first thing that should be jumping out at you is how unbalanced the taxonomic distribution is. There is currently a strong bias in our public databases towards vertebrates and to a lesser extent insects, so don't be fooled into thinking there is a dearth of caspases throughout broad swaths of the _Metazoa_; in reality, we just haven't sequenced them yet. 
@@ -194,26 +204,26 @@ RD-MCL deals reasonably well with imbalances, but the final results will be clea
 ```bash
 $: seqbuddy refseq_casps.gb --keep_taxa Chordata | split_gb_by_taxa -l 6
 
-Eukaryota    2008
- |Metazoa    2008
- | |Chordata    2008
- | | |Craniata    1947
- | | | |Vertebrata    1947
+Eukaryota    1996
+ |Metazoa    1996
+ | |Chordata    1996
+ | | |Craniata    1943
+ | | | |Vertebrata    1943
  | | | | |Chondrichthyes    11
- | | | | | |Holocephali    8
  | | | | | |Elasmobranchii    3
- | | | | |Euteleostomi    1936
- | | | | | |Actinopterygii    544
+ | | | | | |Holocephali    8
+ | | | | |Euteleostomi    1932
+ | | | | | |Actinopterygii    545
  | | | | | |Lepidosauria    45
  | | | | | |Coelacanthiformes    10
  | | | | | |Amphibia    37
- | | | | | |Archelosauria    477
- | | | | | |Mammalia    823
- | | |Cephalochordata    46
- | | | |Branchiostomidae    46
- | | | | |Branchiostoma    46
- | | | | | |belcheri    23
- | | | | | |floridae    23
+ | | | | | |Archelosauria    476
+ | | | | | |Mammalia    819
+ | | |Cephalochordata    38
+ | | | |Branchiostomidae    38
+ | | | | |Branchiostoma    38
+ | | | | | |floridae    19
+ | | | | | |belcheri    19
  | | |Tunicata    15
  | | | |Ascidiacea    15
  | | | | |Enterogona    15
@@ -226,28 +236,28 @@ Great! It looks like we have three distinct groups within the Euteleostomi with 
 $: seqbuddy refseq_casps.gb --keep_taxa Archelosauria | split_gb_by_taxa -l 0
 
 ...
- | | | | | | | | | | | | | | |Passeroidea    23
+  | | | | | | | | | | | | | | |Passeroidea    23
  | | | | | | | | | | | | | | | |Estrildidae    18
  | | | | | | | | | | | | | | | | |Estrildinae    18
- | | | | | | | | | | | | | | | | | |Lonchura    8
- | | | | | | | | | | | | | | | | | | |striata domestica    8
  | | | | | | | | | | | | | | | | | |Taeniopygia    10
  | | | | | | | | | | | | | | | | | | |guttata    10
+ | | | | | | | | | | | | | | | | | |Lonchura    8
+ | | | | | | | | | | | | | | | | | | |striata domestica    8
  | | | | | | | | | | | | | | | |Fringillidae    5
  | | | | | | | | | | | | | | | | |Carduelinae    5
  | | | | | | | | | | | | | | | | | |Serinus    5
  | | | | | | | | | | | | | | | | | | |canaria    5
- | | | | | | | | | | | | | | |Paridae    12
- | | | | | | | | | | | | | | | |Parus    5
- | | | | | | | | | | | | | | | | |major    5
- | | | | | | | | | | | | | | | |Pseudopodoces    7
- | | | | | | | | | | | | | | | | |humilis    7
+ | | | | | | | | | | | | | | |Pipridae    11
+ | | | | | | | | | | | | | | | |Lepidothrix    5
+ | | | | | | | | | | | | | | | | |coronata    5
+ | | | | | | | | | | | | | | | |Manacus    6
+ | | | | | | | | | | | | | | | | |vitellinus    6
  | | | | | | | |Crocodylia    22
  | | | | | | | | |Alligatoridae    13
  | | | | | | | | | |Alligatorinae    13
  | | | | | | | | | | |Alligator    13
- | | | | | | | | | | | |mississippiensis    5
  | | | | | | | | | | | |sinensis    8
+ | | | | | | | | | | | |mississippiensis    5
  | | | | | | | | |Longirostres    9
  | | | | | | | | | |Crocodylidae    5
  | | | | | | | | | | |Crocodylus    5
@@ -256,7 +266,7 @@ $: seqbuddy refseq_casps.gb --keep_taxa Archelosauria | split_gb_by_taxa -l 0
 ...
 ```
 
-By my estimation, we should anticipate around 10 orthogroups for each of these clades. Let's prepare each for RD-MCL:
+By my estimation, we should anticipate around 10 major orthogroups for each of these clades. Let's prepare each for RD-MCL:
 
 ```bash
 $: seqbuddy refseq_casps.gb --keep_taxa Actinopterygii | seqbuddy --prepend_organism --out_format fasta > fish_casps.fa
@@ -267,16 +277,11 @@ $: seqbuddy refseq_casps.gb --keep_taxa Mammalia | seqbuddy --prepend_organism -
 ```
 (Note: _Taeniopygia_ was deleted because it's name clashed with a species in another clade that was less well covered)
 
-We'll also collect the _Arthropoda_ sequences as our fourth group. This one is a little more tricky, because of naming conflicts and the fact that over 30% of these sequences are from _Drosophila_ species (too much of a skew for a single genus if your interested in analyzing the phyla as a whole). In the following commands, the naming conflict is resolved and all Drosophila are stripped out and then _melanogaster_ is put back in.
+We'll also collect the _Arthropoda_ sequences as our fourth group (removing _Camponotus_ to prevent a naming conflict). 
 
 ```bash
-$: seqbuddy refseq_casps.gb --keep_taxa Arthropoda | seqbuddy --delete_taxa Camponotus Drosophilidae > arthropod_casps.gb
+$: seqbuddy refseq_casps.gb --keep_taxa Arthropoda | seqbuddy --delete_taxa Camponotus | seqbuddy --prepend_organism --out_format fasta > arthropod_casps.fa
 
-$: seqbuddy refseq_casps.gb --keep_taxa melanogaster >> arthropod_casps.gb
-
-$: seqbuddy arthropod_casps.gb --prepend_organism --in_place
-
-$ seqbuddy arthropod_casps.gb --screw_formats fasta --in_place
 ```
 
 ### Step 5: Run RD-MCL
