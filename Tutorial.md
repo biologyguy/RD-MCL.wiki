@@ -8,14 +8,16 @@ A quick note up front: RD-MCL is computationally intensive – Some of the examp
 ### Table of Contents
 - [Setup](#setup)
 - [Preamble](#preamble)
+- [Pre-generated files](#list-of-files-created-through-the-tutorial)
 - [Step 1](#step-1-acquiring-human-protein-sequences-from-refseq): Acquiring human protein sequences from RefSeq
 - [Step 2](#step-2-blast-search-refseq-for-casc-domains): BLAST search RefSeq for CASc domains
 - [Step 3](#step-3-filter-blast-hits): Filter BLAST hits
 - [Step 4](#step-4-select-sequences-for-rd-mcl): Select sequences for RD-MCL
 - [Step 5](#step-5-run-rd-mcl): Run RD-MCL
-- [Step 6](#step-6-visualize-rd-mcl-results): Visualize RD-MCL results
-- [Step 7](#step-7-assign-orthogroup-names): Assign orthogroup names
-- [Step 8](#step-8-assign-the-sequences-not-included-in-rd-mcl-to-the-correct-orthogroups): Assign the sequences not included in RD-MCL to the correct orthogroups
+- [Step 6](#step-6-analyzing-rd-mcl-results): Analyzing RD-MCL results
+- [Step 7](#step-7-visualize-rd-mcl-results): Visualize RD-MCL results
+- [Step 8](#step-8-assign-orthogroup-names): Assign orthogroup names
+- [Step 9](#step-9-assign-the-sequences-not-included-in-rd-mcl-to-the-correct-orthogroups): Assign the sequences not included in RD-MCL to the correct orthogroups
 
 ### Setup
 Before we get started, you will need to ensure that:
@@ -27,6 +29,18 @@ Before we get started, you will need to ensure that:
 1. [BuddySuite](https://github.com/biologyguy/BuddySuite/wiki/Installation-Guide) is installed
 1. The alignment program [Clustal Omega](Clustal-Omega) is installed
 1. You have an active internet connection on the machine you will be follow along on
+
+### List of files created through the tutorial
+All of the files downloaded/generated during this tutorial can be accessed from this list if you do not want to create them yourself.
+
+__Download files__
+* [hsap_casp2.gb]()
+* [hsap_casp2_casc.fa]()
+* [casc_blast.csv]()
+* [casc_blast_accns.txt]()
+* [refseq_casps.gb]()
+* [arthropod_casps.fa], [bird_casps.fa](), [fish_casps.fa](), [mammal_casps.fa]()
+* [rdmcl_example_output.tar.gz]()
 
 ### Preamble
 The [caspases](https://en.wikipedia.org/wiki/Caspase) will be used as our example protein family for this tutorial, because they are widely distributed across the Metazoa, there is diversity among the individual proteins, the family as a whole has already enjoyed considerable attention and annotation, and the presence of a CASc domain can be used as the minimum requirement to classify a protein as a caspase. This final point is particularly important, because it constitutes the *human imposed definition* of the family. **Whichever family you choose to study on your own, be very clear about this definition up front!**
@@ -235,7 +249,7 @@ Great! It looks like three distinct groups within the Euteleostomi have high cov
 $: seqbuddy refseq_casps.gb --keep_taxa Archelosauria | split_gb_by_taxa -l 0
 
 ...
-  | | | | | | | | | | | | | | |Passeroidea    23
+ | | | | | | | | | | | | | | |Passeroidea    23
  | | | | | | | | | | | | | | | |Estrildidae    18
  | | | | | | | | | | | | | | | | |Estrildinae    18
  | | | | | | | | | | | | | | | | | |Taeniopygia    10
@@ -265,7 +279,9 @@ $: seqbuddy refseq_casps.gb --keep_taxa Archelosauria | split_gb_by_taxa -l 0
 ...
 ```
 
-By my estimation, we should anticipate around 10 major orthogroups for each of these clades. Let's prepare each for RD-MCL:
+By my guess, we should anticipate around 10 major orthogroups for each of these clades. If you observe 20+ genes in each species for your pet protein family, than you would expect closer to twenty, and likewise, expect much fewer if you only see two or three genes per species. It's just a rough estimate.
+
+Let's prepare each group for RD-MCL:
 
 ```bash
 $: seqbuddy refseq_casps.gb --keep_taxa Actinopterygii | seqbuddy --prepend_organism --out_format fasta > fish_casps.fa
@@ -283,18 +299,110 @@ $: seqbuddy refseq_casps.gb --keep_taxa Arthropoda | seqbuddy --delete_taxa Camp
 
 ```
 
+In each of the commands above, there is a final call to the SeqBuddy function `prepend_organism`. This creates and appends a four character species identifier (first character of the genus name, and first three characters from species) to each gene in the dataset, as is required by RD-MCL. If there are naming conflicts, you can choose to remove any sequences from one of the colliding species, as I chose to do above, or increase the length of the identifier by passing an integer greater than 4 to the `prepend_organism` call. 
+
 ### Step 5: Run RD-MCL
-RD-MCL builds all-by-all similarity graphs among the sequences it is provided; this step can become very computationally expensive because these types of problems grow quadratically (i.e., doubling the number of sequences quadruples the runtime, at minimum). On my workstation, which runs 12 hyper-threaded processors, I can process 100 sequences in a few hours, while 800 sequences takes more than a week.
+RD-MCL builds all-by-all similarity graphs among the sequences it is provided; this step can become very computationally expensive because these types of problems grow quadratically (i.e., doubling the number of sequences quadruples the runtime, at minimum). On my workstation, which runs 12 hyper-threaded processors, I can process 100 sequences in a few hours, while 800 sequences takes more than a week. If you have access to a cluster, I strongly recommend [parallelizing the job](Parallelizing-on-a-Cluster) for more than a couple hundred sequences.
 
-The good news is that the program is parallelizable on a cluster. 
+At this point, running RD-MCL is straightforward; at minimum, call the program and tell it where the sequence file is:
 
-### Step 6: Visualize RD-MCL results
+```bash
+$: rdmcl bird_casps.fa
+```
+
+However, it's helpful to include two more options:
+
+```bash
+$: rdmcl bird_casps.fa --outdir bird --r_seed 12321
+```
+
+`--outdir` lets you send the output files to a more meaningfully named directory, and `--r_seed` sets the random seed of the pseudo-random number generator, allowing you to reproduce a run if necessary. This is also useful if a job is killed for some reason before it completes, because most of the 'hard' work will already be finished and stored in a SQLlite database.
+
+You can grab all of the results from [here]().
+
+### Step 6: Analyzing RD-MCL results
+The first file to look at is rdmcl.log
+
+```text
+*************************** Recursive Dynamic Markov Clustering ****************************
+RD-MCL version 1.0.4
+
+Public Domain Notice
+--------------------
+This is free software; see the LICENSE for further details.
+There is NO warranty; not even for MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE.
+Questions/comments/concerns can be directed to Steve Bond, steve.bond@nih.gov
+--------------------
+
+********************************************************************************************
+
+Function call: /home/bondsr/bioinf_tools/rdmcl bird_casps.fa bird_casps -rs 1 -q -cpu 16 -wdb /data/bondsr/workers/
+Date: 18:54-14-09-2017
+
+** Environment setup **
+Random seed used for this run: 1
+
+Working directory: /spin1/users/bondsr/caspases
+Output directory:
+    /spin1/users/bondsr/caspases/bird_casps
+SeqBuddy version: 1.3.b1
+AlignBuddy version: 1.3.b1
+
+Alignment method: CLUSTALO 1.2
+Additional alignment parameters: None
+TrimAl values: ['gappyout', 0.5, 0.75, 0.9, 0.95, 'clean']
+
+Launching SQLite Daemons
+Checking that the format of all sequence ids matches 'taxa-gene'
+    466 sequences PASSED
+67 unique taxa present
+mkdir bird_casps/alignments
+mkdir bird_casps/mcmcmc
+mkdir bird_casps/sim_scores
+mkdir bird_casps/psi_pred
+
+** PSI-Pred **
+Executing PSI-Pred on 466 sequences
+	-- finished in 1 min, 3 sec --
+	files saved to bird_casps/psi_pred/
+
+** All-by-all graph **
+gap open penalty: -5
+gap extend penalty: 0
+Generating initial all-by-all similarity graph (108345 comparisons)
+ written to: bird_casps/sim_scores/complete_all_by_all.scores
+	-- finished in 7 min, 38 sec --
+
+Base cluster score: 228.6571
+
+** Recursive MCL **
+Auto detect MCMCMC convergence
+Gelman-Rubin convergence breakpoint: 1.1
+Number of MCMC chains: 3
+Number of Metropolis-Hastings walkers per chain: 3
+Total MCL runs: 4502
+	-- finished in 16 hrs, 27 min, 6 sec --
+
+** Iterative placement of orphans and paralog RBHC removal **
+	-- finished in 52 min, 58 sec --
+
+Placing any collapsed paralogs into their respective clusters
+Preparing final_clusters.txt
+	-- finished in 0 sec --
+
+Total execution time: 17 hrs, 28 min, 45 sec
+Final score: 1084.8214
+Clusters written to: bird_casps/final_clusters.txt
+```
+
+### Step 7: Visualize RD-MCL results
 
 
-### Step 7: Assign orthogroup names
+### Step 8: Assign orthogroup names
 
 
-### Step 8: Assign the sequences not included in RD-MCL to the correct orthogroups
+### Step 9: Assign the sequences not included in RD-MCL to the correct orthogroups
 
 
 
