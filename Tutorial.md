@@ -14,7 +14,7 @@ A quick note up front: RD-MCL is computationally intensive – Some of the examp
 - [Step 3](#step-3-filter-blast-hits): Filter BLAST hits
 - [Step 4](#step-4-select-sequences-for-rd-mcl): Select sequences for RD-MCL
 - [Step 5](#step-5-run-rd-mcl): Run RD-MCL
-- [Step 6](#step-6-analyzing-rd-mcl-results): Analyzing RD-MCL results
+- [Step 6](#step-6-first-look-at-rd-mcl-results): First look at RD-MCL results
 - [Step 7](#step-7-visualize-rd-mcl-results): Visualize RD-MCL results
 - [Step 8](#step-8-assign-orthogroup-names): Assign orthogroup names
 - [Step 9](#step-9-assign-the-sequences-not-included-in-rd-mcl-to-the-correct-orthogroups): Assign the sequences not included in RD-MCL to the correct orthogroups
@@ -176,10 +176,10 @@ DbBuddy> quit
 ```
 
 ### Step 4: Select sequences for RD-MCL
-When you installed RD-MCL, it came pre-packaged with another program called `split_gb_by_taxa`. Use it now to visualize the taxonomic distribution of the records you just curated (note that the `-l` flag stands for `--level`, and controls how deeply it goes into the taxonomy):
+Use the SeqBuddy command [taxonomic_breakdown](https://github.com/biologyguy/BuddySuite/wiki/SB-Taxonomic-breakdown) to visualize the taxonomic spread of the records you just curated (the integer value passed in specifies the depth of the breakdown):
 
 ```bash
-$: split_gb_by_taxa refseq_casps.gb -l 3
+$: seqbuddy refseq_casps.gb --taxonomic_breakdown 3
 
 Eukaryota    2957
  |Metazoa    2957
@@ -215,7 +215,7 @@ The first thing that should be jumping out at you is how unbalanced the taxonomi
 RD-MCL deals reasonably well with imbalances, but the final results will be cleaner and easier to interpret if we start by focusing on some of the clades with high coverage. Let's begin by digging deeper into the distribution within the chordates:
 
 ```bash
-$: seqbuddy refseq_casps.gb --keep_taxa Chordata | split_gb_by_taxa -l 6
+$: seqbuddy refseq_casps.gb --keep_taxa Chordata | seqbuddy --taxonomic_breakdown 6
 
 Eukaryota    1996
  |Metazoa    1996
@@ -243,10 +243,10 @@ Eukaryota    1996
  | | | | | |Phlebobranchia    15
 ```
 
-Great! It looks like three distinct groups within the Euteleostomi have high coverage: the _Actinopterygii_ (fish), _Archelosauria_ (turtles, crocodiles, birds), and _Mammalia_. Run `split_gb_by_taxa -l 0` on each of these clades in turn and observe the number of genes present in each species, this will give you an approximate idea as to how many orthogroups to expect:
+Great! It looks like three distinct groups within the Euteleostomi have high coverage: the _Actinopterygii_ (fish), _Archelosauria_ (turtles, crocodiles, birds), and _Mammalia_. Run `--taxonomic_breakdown 0` on each of these clades in turn and observe the number of genes present in each species, this will give you an approximate idea as to how many orthogroups to expect:
 
 ```bash
-$: seqbuddy refseq_casps.gb --keep_taxa Archelosauria | split_gb_by_taxa -l 0
+$: seqbuddy refseq_casps.gb --keep_taxa Archelosauria | seqbuddy --taxonomic_breakdown 0
 
 ...
  | | | | | | | | | | | | | | |Passeroidea    23
@@ -320,10 +320,37 @@ $: rdmcl bird_casps.fa --outdir bird --r_seed 12321
 
 You can grab all of the results from [here]().
 
-### Step 6: Analyzing RD-MCL results
-The first file to look at is rdmcl.log
+### Step 6: First look at RD-MCL results
+After a run has complete, the output directory should have a collection of files and folders that looks something like this:
+
+```bash
+$: ls bird/
+
+alignments/         mcmcmc/             psi_pred/
+cliques.log         orphans.log         rdmcl.log
+final_clusters.txt  paralog_cliques     sim_scores/
+sqlite_db.sqlite
+```
+
+File/folder | Description
+----------- | -----------
+alignments/ | The MSAs used to generate the all-by-all similarity scores for each final cluster
+mcmcmc/     | The output of each mcmcmc chain for each final cluster
+psi_pred/   | Secondary structure .ss2 files for each input sequence
+cliques.log | Output from reciprocal best hit (RBH) clique searches
+orphans.log | Output from orphaned sequence (clusters of 1 or 2) placement search
+rdmcl.log   | Description of the run
+final_clusters.txt | **Your main result!**
+paralog_cliques    | List of RBH paralogs extracted from the dataset before running RDMCL
+sim_scores/        | All-by-all similarity graphs for each final cluster
+sqlite_db.sqlite   | SQLlight database with **all** of the MSAs and similarity graphs from the run
+
+
+The two files you will be most interested in, at least at first, are rdmcl.log and final_clusters.txt
 
 ```text
+$: cat bird/rdmcl.log
+
 *************************** Recursive Dynamic Markov Clustering ****************************
 RD-MCL version 1.0.4
 
@@ -395,6 +422,37 @@ Total execution time: 17 hrs, 28 min, 45 sec
 Final score: 1084.8214
 Clusters written to: bird_casps/final_clusters.txt
 ```
+
+This file gives a full breakdown of all the parameters you used to generate your RD-MCL run. This will allow you to keep track of what you did and reproduce the result if necessary. Each part of this file is explained in greater detail in a [separate wiki page](rdmcl.log).
+
+Probably even more interesting to you, are the results in final_clusters.txt:
+
+```text
+group_0_0       166.7231      Acar-XP_010171751.1	Achl-XP_009067452.1	Achr-XP_011577228.1	Acyg-XP_013035279.1	Afor-XP_009275633.1	Amis-XP_006263939.1	Apla-XP_005030551.1	Asin-XP_006026683.1	Breg-XP_010308818.1	Brhi-XP_010129400.1	Cann-XP_008490097.1	Cbra-XP_008639693.1	Ccan-XP_009563972.1	Ccri-XP_009697353.1	Cjap-XP_015716892.1	Cliv-XP_005500235.1	Cmyd-XP_007054526.1	Cpel-XP_010000752.1	Cpic-XP_005293940.1	Cpor-XP_019390228.1	Cpug-XP_014800971.1	Cpug-XP_014817667.1	Cvoc-XP_009890080.1	Egar-XP_009640697.1	Falb-XP_005045177.1	Fche-XP_005445415.1	Fgla-XP_009570651.1	Fper-XP_005230888.1	Gfor-XP_005415590.1	Ggal-NP_990056.1	Ggan-XP_019377451.1	Gste-XP_009810205.1	Halb-XP_009922022.1	Lcor-XP_017664322.1	Ldis-XP_009948704.1	Ldis-XP_009958677.1	Lstr-XP_021399050.1	Mgal-XP_019473523.1	Mnub-XP_008944070.1	Mund-XP_005149203.1	Muni-XP_010182555.1	Mvit-XP_008923018.1	Nmel-XP_021249038.1	Nnip-XP_009473093.1	Nnot-XP_010009471.1	Ohoa-XP_009932264.1	Pade-XP_009328950.1	Pcar-XP_009512955.1	Pcri-XP_009479867.1	Pgut-XP_010078873.1	Phum-XP_005517714.1	Plep-XP_010281454.1	Pmaj-XP_015479949.1	Ppub-XP_009909179.1	Psin-XP_006135034.1	Svul-XP_014745174.1	Talb-XP_009970400.1	Tery-XP_009988707.1	Zalb-XP_005483896.1
+group_0_1       118.0378      Acar-XP_010163578.1	Acyg-XP_013040763.1	Afor-XP_019326128.1	Apla-XP_021128354.1	Asin-XP_006025610.2	Avit-XP_009875221.1	Breg-XP_010310914.1	Brhi-XP_010134615.1	Cann-XP_008497831.1	Ccan-XP_009563276.1	Ccor-XP_010410023.1	Ccri-XP_009699574.1	Cjap-XP_015717471.1	Cmac-XP_010124189.1	Cmyd-XP_007054543.1	Cpel-XP_010002388.1	Cpic-XP_005287972.1	Cstr-XP_010200177.1	Cvoc-XP_009883787.1	Egar-XP_009647487.1	Fgla-XP_009578173.1	Fper-XP_013155138.1	Ggal-NP_990057.1	Halb-XP_009924247.1	Hleu-XP_010584548.1	Lcor-XP_017661517.1	Ldis-XP_009947440.1	Mgal-XP_010708306.2	Mund-XP_005148683.1	Muni-XP_010187950.1	Mvit-XP_017927808.1	Nmel-XP_021252130.1	Nnip-XP_009472930.1	Nnot-XP_010015536.1	Ohoa-XP_009930434.1	Pade-XP_009325341.1	Pcar-XP_009511931.1	Pcri-XP_009483599.1	Pgut-XP_010082525.1	Phum-XP_005517572.1	Plep-XP_010290767.1	Pmaj-XP_015480600.1	Ppub-XP_009903163.1	Psin-XP_014427079.1	Svul-XP_014734869.1	Talb-XP_009966306.1	Tery-XP_009977213.1	Tgut-XP_010222071.1
+group_0_2       108.1061      Aaus-XP_013807675.1	Acar-XP_010165008.1	Achl-XP_009074487.1	Afor-XP_009282932.1	Amis-XP_006272609.1	Apla-XP_021124568.1	Asin-XP_006022170.1	Avit-XP_009876853.1	Breg-XP_010296001.1	Cann-XP_008494157.1	Ccan-XP_009558078.1	Ccor-XP_010404904.1	Ccri-XP_009701337.1	Cjap-XP_015723635.1	Cliv-XP_021155180.1	Cmac-XP_010125640.1	Cmyd-XP_007072003.1	Cpel-XP_010005641.1	Cpug-XP_014818396.1	Cstr-XP_010197451.1	Ehel-XP_010147130.1	Falb-XP_005049235.1	Fgla-XP_009583493.1	Gfor-XP_005415993.1	Ggal-NP_001038154.1	Gste-XP_009807896.1	Halb-XP_009924273.1	Lcor-XP_017693623.1	Ldis-XP_009949365.1	Lstr-XP_021411019.1	Mgal-XP_010711755.1	Muni-XP_010177246.1	Mvit-XP_008929353.1	Nmel-XP_021256512.1	Nnot-XP_010017555.1	Pade-XP_009331031.1	Pcar-XP_009500812.1	Pcri-XP_009482626.1	Pgut-XP_010071041.1	Plep-XP_010288743.1	Ppub-XP_009894798.1	Psin-XP_014434339.1	Scam-XP_009682550.1	Svul-XP_014734940.1	Talb-XP_009963925.1
+group_0_3       108.1194      Aaus-XP_013807673.1	Acar-XP_010167151.1	Achl-XP_009074486.1	Achr-XP_011574988.1	Avit-XP_009876193.1	Brhi-XP_010144488.1	Cann-XP_008494158.1	Ccan-XP_009558080.1	Ccor-XP_010404899.1	Ccri-XP_009707893.1	Cjap-XP_015723629.1	Cmac-XP_010123198.1	Cpel-XP_010005644.1	Cpic-XP_005314340.1	Cpug-XP_014809790.1	Cstr-XP_010196023.1	Cvoc-XP_009888482.1	Egar-XP_009641851.1	Ehel-XP_010145466.1	Falb-XP_005049244.1	Fgla-XP_009573771.1	Gfor-XP_005415995.1	Ggal-NP_001189391.1	Gste-XP_009807246.1	Hleu-XP_010563070.1	Ldis-XP_009950008.1	Lstr-XP_021411077.1	Mgal-XP_010711730.1	Mund-XP_005145602.2	Muni-XP_010189510.1	Nnip-XP_009460549.1	Nnot-XP_010009278.1	Ohoa-XP_009938107.1	Pcar-XP_009506123.1	Pcri-XP_009479033.1	Pgut-XP_010076877.1	Phum-XP_005519962.2	Plep-XP_010285479.1	Ppub-XP_009894784.1	Psin-XP_006118011.1	Scan-XP_009086337.1	Svul-XP_014734929.1	Talb-XP_009974979.1	Tery-XP_009976784.1	Zalb-XP_005484242.1
+group_0_4       99.376        Aaus-XP_013807671.1	Acar-XP_010165007.1	Achr-XP_011574945.1	Afor-XP_009282933.1	Apla-XP_012950189.1	Avit-XP_009876852.1	Breg-XP_010296000.1	Cann-XP_008494202.1	Ccan-XP_009558108.1	Ccri-XP_009701338.1	Cmac-XP_010125639.1	Cmyd-XP_007072004.1	Cpel-XP_010005642.1	Cpug-XP_014810034.1	Cvoc-XP_009888483.1	Egar-XP_009641850.1	Ehel-XP_010147131.1	Falb-XP_005049234.1	Fgla-XP_009583496.1	Gfor-XP_005415994.1	Ggal-XP_421936.4	Gste-XP_009807895.1	Halb-XP_009924272.1	Ldis-XP_009949374.1	Lstr-XP_021411054.1	Mgal-XP_010711743.1	Mnub-XP_008941675.1	Mund-XP_005140102.1	Mund-XP_005144727.1	Nnip-XP_009460550.1	Nnot-XP_010017544.1	Ohoa-XP_009938108.1	Pade-XP_009330078.1	Pcar-XP_009500813.1	Pcri-XP_009483191.1	Phum-XP_005519961.1	Plep-XP_010288754.1	Pmaj-XP_015489704.1	Ppub-XP_009894800.1	Scam-XP_009682549.1	Scan-XP_009086338.1	Talb-XP_009963924.1	Tgut-XP_010222872.1	Zalb-XP_005484241.1
+group_0_5       101.4132      Achl-XP_009074285.1	Afor-XP_009285422.1	Avit-XP_009872031.1	Breg-XP_010308307.1	Brhi-XP_010140546.1	Cann-XP_008497332.1	Ccan-XP_009564969.1	Ccor-XP_010394452.1	Ccri-XP_009706668.1	Cmyd-XP_007066518.1	Cpel-XP_009996635.1	Cpic-XP_005281708.1	Cstr-XP_010194245.1	Cvoc-XP_009891089.1	Egar-XP_009637435.1	Falb-XP_005038461.2	Fche-XP_014143045.1	Fper-XP_013153061.1	Gfor-XP_005430019.1	Ggal-NP_001161173.1	Gste-XP_009806633.1	Halb-XP_009910597.1	Hleu-XP_010565918.1	Ldis-XP_009946982.1	Lstr-XP_021404675.1	Mgal-XP_010715921.1	Mund-XP_005144852.1	Muni-XP_010184195.1	Nmel-XP_021251148.1	Nnip-XP_009459864.1	Nnot-XP_010011239.1	Ohoa-XP_009930304.1	Pade-XP_009326897.1	Phum-XP_005523866.1	Plep-XP_010281146.1	Pmaj-XP_015496309.1	Ppub-XP_009897931.1	Scam-XP_009683457.1	Scan-XP_009100903.1	Svul-XP_014747857.1	Talb-XP_009968311.1	Tery-XP_009989658.1	Zalb-XP_005495024.1
+group_0_6       94.2112       Aaus-XP_013797196.1	Achl-XP_009078556.1	Acyg-XP_013030032.1	Apla-XP_005014501.1	Avit-XP_009876249.1	Breg-XP_010295946.1	Cann-XP_008488344.1	Cbra-XP_008632648.1	Ccan-XP_009568871.1	Ccri-XP_009697487.1	Cjap-XP_015722817.1	Cmac-XP_010117445.1	Cpug-XP_014814053.1	Cstr-XP_010198191.1	Cvoc-XP_009879870.1	Egar-XP_009634188.1	Ehel-XP_010155261.1	Fgla-XP_009578529.1	Gfor-XP_005416425.1	Ggal-XP_421764.3	Gste-XP_009805143.1	Halb-XP_009923386.1	Lstr-XP_021381698.1	Mvit-XP_017924402.1	Nmel-XP_021255526.1	Nnip-XP_009474328.1	Nnot-XP_010010881.1	Ohoa-XP_009932919.1	Pade-XP_009324216.1	Pcar-XP_009508983.1	Pcri-XP_009483464.1	Phum-XP_005520811.1	Plep-XP_010288794.1	Ppub-XP_009906461.1	Scam-XP_009666939.1	Scan-XP_009085424.1	Svul-XP_014728008.1	Talb-XP_009965879.1	Tgut-XP_010215551.1	Zalb-XP_005481147.1
+group_0_7       85.3358       Aaus-XP_013807775.1	Achr-XP_011575010.1	Acyg-XP_013043041.1	Afor-XP_009282931.1	Asin-XP_006022169.1	Brhi-XP_010133584.1	Cann-XP_008494156.1	Cjap-XP_015723633.1	Cliv-XP_021155179.1	Cmyd-XP_007059506.1	Cpel-XP_010005640.1	Cpug-XP_014809874.1	Cvoc-XP_009888484.1	Egar-XP_009641849.1	Falb-XP_005049226.1	Fche-XP_014133274.1	Fper-XP_013161015.1	Gfor-XP_005415992.1	Ggal-NP_989923.1	Halb-XP_009919268.1	Hleu-XP_010563140.1	Lcor-XP_017689443.1	Lstr-XP_021411142.1	Mgal-XP_003207543.1	Muni-XP_010177244.1	Mvit-XP_017927167.1	Nmel-XP_021253377.1	Nnip-XP_009460551.1	Ohoa-XP_009938109.1	Pade-XP_009330066.1	Phum-XP_014104633.1	Ppub-XP_009894783.1	Scam-XP_009682548.1	Scan-XP_009086335.1	Svul-XP_014734964.1	Talb-XP_009961244.1	Tgut-XP_010222877.1	Zalb-XP_005484240.1
+group_0_8       71.8651       Aaus-XP_013798363.1	Achr-XP_011592833.1	Afor-XP_009274713.1	Amis-XP_006267994.1	Asin-XP_006033845.1	Breg-XP_010307140.1	Ccan-XP_009560405.1	Ccri-XP_009703294.1	Cliv-XP_005515064.1	Cmac-XP_010125475.1	Cmyd-XP_007054624.1	Cpic-XP_008173016.1	Cpor-XP_019402013.1	Cpug-XP_014808566.1	Cstr-XP_010193785.1	Cvoc-XP_009887176.1	Egar-XP_009643261.1	Fgla-XP_009573990.1	Fper-XP_005236179.1	Hleu-XP_010584226.1	Mgal-XP_010720227.2	Mnub-XP_008937577.1	Mund-XP_005139687.1	Muni-XP_010189744.1	Nmel-XP_021270990.1	Nnip-XP_009463110.1	Nnot-XP_010022076.1	Pade-XP_009321893.1	Pcar-XP_009511202.1	Pgut-XP_010085267.1	Plep-XP_010282153.1	Psin-XP_006126818.1	Psin-XP_014427356.1	Scam-XP_009676466.1	Talb-XP_009970325.1
+group_0_9       64.4168       Aaus-XP_013808908.1	Achr-XP_011583470.1	Afor-XP_009288035.1	Apla-XP_021124881.1	Asin-XP_006037744.1	Cann-XP_008489460.1	Ccan-XP_009560717.1	Cjap-XP_015737946.1	Cmyd-XP_007067800.1	Cpel-XP_010003525.1	Cpor-XP_019397069.1	Cvoc-XP_009888283.1	Egar-XP_009644820.1	Falb-XP_005057807.1	Fper-XP_013155413.1	Gfor-XP_014165459.1	Ggal-XP_424580.5	Ggan-XP_019367434.1	Hleu-XP_010575587.1	Lcor-XP_017687439.1	Lstr-XP_021389475.1	Mgal-XP_010721334.2	Mund-XP_005145535.1	Mvit-XP_017934813.1	Nmel-XP_021272957.1	Ohoa-XP_009940847.1	Pcri-XP_009484245.1	Ppub-XP_009905124.1	Psin-XP_006132789.1	Scam-XP_009687912.1	Tgut-XP_010226293.1	Zalb-XP_014128778.1
+group_0_10      54.2317       Achr-XP_011573657.1	Acyg-XP_013056451.1	Afor-XP_009283935.1	Amis-XP_006268804.1	Asin-XP_006031223.1	Breg-XP_010306058.1	Ccan-XP_009567978.1	Cmac-XP_010114181.1	Cmyd-XP_007067525.1	Cpel-XP_010000563.1	Cpic-XP_005313463.1	Cpor-XP_019412216.1	Cpug-XP_014814213.1	Cstr-XP_010197422.1	Cvoc-XP_009881756.1	Egar-XP_009632096.1	Fgla-XP_009572183.1	Fper-XP_005235802.1	Ggal-NP_001106764.1	Ggan-XP_019356914.1	Gste-XP_009807903.1	Halb-XP_009921492.1	Mgal-XP_003214157.1	Nmel-XP_021230580.1	Nnip-XP_009474633.1	Ohoa-XP_009944026.1	Pade-XP_009333346.1	Psin-XP_006129195.1	Talb-XP_009966940.1
+group_0_11_0    9.403         Amis-XP_006263127.1	Asin-XP_006037942.1	Cpor-XP_019393144.1	Ggan-XP_019364464.1	Psin-XP_006121825.1
+group_0_11_1    3.5821        Cmyd-XP_007070748.1	Cpic-XP_005278627.1	Psin-XP_006121821.1
+```
+
+The **first column** is the group name assigned to the cluster, and the numbering is hierarchical. For example, group_0_11_0 and group_0_11_1 are the result of recursively breaking up group_0_11. The **second column** is the final score of the cluster. At present, the [diminishing returns algorithm](Diminishing-returns) is the only option for scoring clusters, although this can be swapped out in the future if a better function is proposed. The **remaining tab separated columns** are the sequence names for the members of that cluster.
+
+Use the [group_by_cluster](group_by_cluster) program (bundled with RD-MCL) to map the definition line from the original sequence file back onto the gene ids and print them out as a list:
+
+```bash
+$: group_by_cluster bird/final_clusters.txt bird_casps.fa > bird/bird_groups.txt
+```
+
+
+
 
 ### Step 7: Visualize RD-MCL results
 
