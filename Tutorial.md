@@ -346,7 +346,9 @@ sim_scores/        | All-by-all similarity graphs for each final cluster
 sqlite_db.sqlite   | SQLlight database with **all** of the MSAs and similarity graphs from the run
 
 
-The two files you will be most interested in, at least at first, are rdmcl.log and final_clusters.txt
+The two files you will be most interested in, at least at first, are **rdmcl.log** and **final_clusters.txt**
+
+The **rdmcl.log** file gives a full breakdown of all parameters used to generate your RD-MCL run. This will allow you to keep track of what you did and reproduce the result if necessary. Each part of this file is explained in greater detail in a [separate wiki page](rdmcl.log).
 
 ```text
 $: cat bird/rdmcl.log
@@ -423,9 +425,9 @@ Final score: 1084.8214
 Clusters written to: bird_casps/final_clusters.txt
 ```
 
-This file gives a full breakdown of all the parameters you used to generate your RD-MCL run. This will allow you to keep track of what you did and reproduce the result if necessary. Each part of this file is explained in greater detail in a [separate wiki page](rdmcl.log).
-
 Probably even more interesting to you, are the results in final_clusters.txt:
+
+The **first column** is the group name assigned to the cluster, and the numbering is hierarchical. For example, group_0_11_0 and group_0_11_1 are the result of recursively breaking up group_0_11. The **second column** is the final score of the cluster. At present, the [diminishing returns algorithm](Diminishing-returns) is the only option for scoring clusters, although this can be swapped out in the future if a better function is proposed. The **remaining tab separated columns** are the sequence names for the members of that cluster.
 
 ```text
 group_0_0       166.7231      Acar-XP_010171751.1	Achl-XP_009067452.1	Achr-XP_011577228.1	Acyg-XP_013035279.1	Afor-XP_009275633.1	Amis-XP_006263939.1	Apla-XP_005030551.1	Asin-XP_006026683.1	Breg-XP_010308818.1	Brhi-XP_010129400.1	Cann-XP_008490097.1	Cbra-XP_008639693.1	Ccan-XP_009563972.1	Ccri-XP_009697353.1	Cjap-XP_015716892.1	Cliv-XP_005500235.1	Cmyd-XP_007054526.1	Cpel-XP_010000752.1	Cpic-XP_005293940.1	Cpor-XP_019390228.1	Cpug-XP_014800971.1	Cpug-XP_014817667.1	Cvoc-XP_009890080.1	Egar-XP_009640697.1	Falb-XP_005045177.1	Fche-XP_005445415.1	Fgla-XP_009570651.1	Fper-XP_005230888.1	Gfor-XP_005415590.1	Ggal-NP_990056.1	Ggan-XP_019377451.1	Gste-XP_009810205.1	Halb-XP_009922022.1	Lcor-XP_017664322.1	Ldis-XP_009948704.1	Ldis-XP_009958677.1	Lstr-XP_021399050.1	Mgal-XP_019473523.1	Mnub-XP_008944070.1	Mund-XP_005149203.1	Muni-XP_010182555.1	Mvit-XP_008923018.1	Nmel-XP_021249038.1	Nnip-XP_009473093.1	Nnot-XP_010009471.1	Ohoa-XP_009932264.1	Pade-XP_009328950.1	Pcar-XP_009512955.1	Pcri-XP_009479867.1	Pgut-XP_010078873.1	Phum-XP_005517714.1	Plep-XP_010281454.1	Pmaj-XP_015479949.1	Ppub-XP_009909179.1	Psin-XP_006135034.1	Svul-XP_014745174.1	Talb-XP_009970400.1	Tery-XP_009988707.1	Zalb-XP_005483896.1
@@ -443,15 +445,37 @@ group_0_11_0    9.403         Amis-XP_006263127.1	Asin-XP_006037942.1	Cpor-XP_01
 group_0_11_1    3.5821        Cmyd-XP_007070748.1	Cpic-XP_005278627.1	Psin-XP_006121821.1
 ```
 
-The **first column** is the group name assigned to the cluster, and the numbering is hierarchical. For example, group_0_11_0 and group_0_11_1 are the result of recursively breaking up group_0_11. The **second column** is the final score of the cluster. At present, the [diminishing returns algorithm](Diminishing-returns) is the only option for scoring clusters, although this can be swapped out in the future if a better function is proposed. The **remaining tab separated columns** are the sequence names for the members of that cluster.
-
 Use the [group_by_cluster](group_by_cluster) program (bundled with RD-MCL) to map the definition line from the original sequence file back onto the gene ids and print them out as a list:
 
 ```bash
-$: group_by_cluster bird/final_clusters.txt bird_casps.fa > bird/bird_groups.txt
+$: group_by_cluster bird/final_clusters.txt bird_casps.fa
+
+group_0_0
+Acar-XP_010171751.1  PREDICTED: caspase-3 [Antrostomus carolinensis]
+Achl-XP_009067452.1  PREDICTED: caspase-3 [Acanthisitta chloris]
+Achr-XP_011577228.1  PREDICTED: caspase-3 [Aquila chrysaetos canadensis]
+Acyg-XP_013035279.1  PREDICTED: caspase-3 [Anser cygnoides domesticus]
+Afor-XP_009275633.1  PREDICTED: caspase-3 [Aptenodytes forsteri]
+Amis-XP_006263939.1  PREDICTED: caspase-3 [Alligator mississippiensis]
+Apla-XP_005030551.1  caspase-3 [Anas platyrhynchos]
+Asin-XP_006026683.1  PREDICTED: caspase-3 [Alligator sinensis]
+Breg-XP_010308818.1  PREDICTED: caspase-3 [Balearica regulorum gibbericeps]
+
+ .....
+
+Cpor-XP_019393144.1  PREDICTED: caspase-14 [Crocodylus porosus]
+Ggan-XP_019364464.1  PREDICTED: caspase-14-like [Gavialis gangeticus]
+Psin-XP_006121825.1  PREDICTED: caspase-14-like [Pelodiscus sinensis]
+
+group_0_11_1
+Cmyd-XP_007070748.1  PREDICTED: caspase-14-like [Chelonia mydas]
+Cpic-XP_005278627.1  PREDICTED: caspase-14-like [Chrysemys picta bellii]
+Psin-XP_006121821.1  PREDICTED: caspase-14-like [Pelodiscus sinensis]
 ```
 
+This is an excellent way to get an initial feel for how clean the orthogroups are, how well these genes have been annotated in RefSeq, and whether there are any previously unrecognized orthogroups.
 
+The [group_by_cluster](group_by_cluster) program is quite flexible, allowing you to pick out specific clusters with the `--group` flag, allows you to output the clusters in a 
 
 
 ### Step 7: Visualize RD-MCL results
