@@ -28,6 +28,7 @@ Before we get started, you will need to ensure that:
 1. [BuddySuite](https://github.com/biologyguy/BuddySuite/wiki/Installation-Guide) is installed
 1. The alignment program [Clustal Omega](Clustal-Omega) is installed
 1. You have an active internet connection on the machine you will be follow along on
+1. **Optional**: Phylogenetic tree visualization software ([FigTree](http://tree.bio.ed.ac.uk/software/figtree/) is a very good choice)
 
 ### List of files created through the tutorial
 All of the files downloaded/generated during this tutorial can be accessed from this list if you do not want to create them yourself.
@@ -303,24 +304,18 @@ In each of the commands above, there is a final call to the SeqBuddy function `p
 ### Step 5: Run RD-MCL
 RD-MCL builds all-by-all similarity graphs among the sequences it is provided; this step can become very computationally expensive because these types of problems grow quadratically (i.e., doubling the number of sequences quadruples the runtime, at minimum). On my workstation, which runs 12 hyper-threaded processors, I can process 100 sequences in a few hours, while 800 sequences takes more than a week. If you have access to a cluster, I strongly recommend [parallelizing the job](Parallelizing-on-a-Cluster) for more than a couple hundred sequences.
 
-At this point, running RD-MCL is straightforward; at minimum, call the program and tell it where the sequence file is:
+Running RD-MCL serially is straightforward; at minimum, just call the program and tell it where the sequence file is:
 
 ```bash
 $: rdmcl bird_casps.fa
 ```
 
-However, it's helpful to include two more options:
+RD-MCL has a couple dozen optional parameters you can set if you want to modify the run. For a list of those options call `rdmcl --help` or see the [dedicated wiki page](RD-MCL-options).
 
-```bash
-$: rdmcl bird_casps.fa --outdir bird --r_seed 12321
-```
-
-`--outdir` lets you send the output files to a more meaningfully named directory, and `--r_seed` sets the random seed of the pseudo-random number generator, allowing you to reproduce a run if necessary. This is also useful if a job is killed for some reason before it completes, because most of the 'hard' work will already be finished and stored in a SQLlite database.
-
-You can grab all of the results from [here]().
+If you are following along with your own data, it will probably take a while for the job(s) to finish. If you are following along with the caspase example, you can grab the pre-computed results from [here]() (they will be used in the following steps).
 
 ### Step 6: First look at RD-MCL results
-After a run has complete, the output directory should have a collection of files and folders that looks something like this:
+After a run has complete, the output directory should have a collection of files and folders that looks like this:
 
 ```bash
 $: ls bird/
@@ -427,6 +422,8 @@ Probably even more interesting to you, are the results in final_clusters.txt:
 The **first column** is the group name assigned to the cluster. The **second column** is the final score of the cluster, based on a [diminishing returns algorithm](Diminishing-returns). The **remaining tab separated columns** are the sequence names for the members of that cluster.
 
 ```text
+$: cat bird/final_clusters.txt
+
 group_0_0	156.485    Acar-XP_010171751.1	Achl-XP_009067452.1	Achr-XP_011577228.1	Acyg-XP_013035279.1	Afor-XP_009275633.1	Amis-XP_006263939.1	Apla-XP_005030551.1	Asin-XP_006026683.1	Breg-XP_010308818.1	Brhi-XP_010129400.1	Cann-XP_008490097.1	Cbra-XP_008639693.1	Ccan-XP_009563972.1	Ccri-XP_009697353.1	Cjap-XP_015716892.1	Cliv-XP_005500235.1	Cmyd-XP_007054526.1	Cpel-XP_010000752.1	Cpor-XP_019390228.1	Cpug-XP_014800971.1	Cpug-XP_014817667.1	Cvoc-XP_009890080.1	Egar-XP_009640697.1	Falb-XP_005045177.1	Fche-XP_005445415.1	Fgla-XP_009570651.1	Fper-XP_005230888.1	Gfor-XP_005415590.1	Ggal-NP_990056.1	Ggan-XP_019377451.1	Gste-XP_009810205.1	Halb-XP_009922022.1	Lcor-XP_017664322.1	Ldis-XP_009958677.1	Lstr-XP_021399050.1	Mnub-XP_008944070.1	Mund-XP_005149203.1	Muni-XP_010182555.1	Mvit-XP_008923018.1	Nmel-XP_021249038.1	Nnip-XP_009473093.1	Nnot-XP_010009471.1	Ohoa-XP_009932264.1	Pade-XP_009328950.1	Pcar-XP_009512955.1	Pcri-XP_009479867.1	Pgut-XP_010078873.1	Phum-XP_005517714.1	Plep-XP_010281454.1	Pmaj-XP_015479949.1	Ppub-XP_009909179.1	Svul-XP_014745174.1	Talb-XP_009970400.1	Tery-XP_009988707.1	Zalb-XP_005483896.1
 group_0_1	114.5807   Acar-XP_010163578.1	Acyg-XP_013040763.1	Afor-XP_019326128.1	Apla-XP_021128354.1	Asin-XP_006025610.2	Avit-XP_009875221.1	Breg-XP_010310914.1	Brhi-XP_010134615.1	Cann-XP_008497831.1	Ccan-XP_009563276.1	Ccor-XP_010410023.1	Ccri-XP_009699574.1	Cjap-XP_015717471.1	Cmac-XP_010124189.1	Cmyd-XP_007054543.1	Cpel-XP_010002388.1	Cpic-XP_005287972.1	Cstr-XP_010200177.1	Cvoc-XP_009883787.1	Egar-XP_009647487.1	Fgla-XP_009578173.1	Fper-XP_013155138.1	Ggal-NP_990057.1	Halb-XP_009924247.1	Hleu-XP_010584548.1	Lcor-XP_017661517.1	Ldis-XP_009947440.1	Mgal-XP_010708306.2	Mund-XP_005148683.1	Muni-XP_010187950.1	Mvit-XP_017927808.1	Nmel-XP_021252130.1	Nnip-XP_009472930.1	Nnot-XP_010015536.1	Ohoa-XP_009930434.1	Pade-XP_009325341.1	Pcar-XP_009511931.1	Pcri-XP_009483599.1	Pgut-XP_010082525.1	Phum-XP_005517572.1	Plep-XP_010290767.1	Pmaj-XP_015480600.1	Ppub-XP_009903163.1	Psin-XP_014427079.1	Talb-XP_009966306.1	Tery-XP_009977213.1	Tgut-XP_010222071.1
 group_0_3	108.1061   Aaus-XP_013807675.1	Acar-XP_010165008.1	Achl-XP_009074487.1	Afor-XP_009282932.1	Amis-XP_006272609.1	Apla-XP_021124568.1	Asin-XP_006022170.1	Avit-XP_009876853.1	Breg-XP_010296001.1	Cann-XP_008494157.1	Ccan-XP_009558078.1	Ccor-XP_010404904.1	Ccri-XP_009701337.1	Cjap-XP_015723635.1	Cliv-XP_021155180.1	Cmac-XP_010125640.1	Cmyd-XP_007072003.1	Cpel-XP_010005641.1	Cpug-XP_014818396.1	Cstr-XP_010197451.1	Ehel-XP_010147130.1	Falb-XP_005049235.1	Fgla-XP_009583493.1	Gfor-XP_005415993.1	Ggal-NP_001038154.1	Gste-XP_009807896.1	Halb-XP_009924273.1	Lcor-XP_017693623.1	Ldis-XP_009949365.1	Lstr-XP_021411019.1	Mgal-XP_010711755.1	Muni-XP_010177246.1	Mvit-XP_008929353.1	Nmel-XP_021256512.1	Nnot-XP_010017555.1	Pade-XP_009331031.1	Pcar-XP_009500812.1	Pcri-XP_009482626.1	Pgut-XP_010071041.1	Plep-XP_010288743.1	Ppub-XP_009894798.1	Psin-XP_014434339.1	Scam-XP_009682550.1	Svul-XP_014734940.1	Talb-XP_009963925.1
@@ -473,7 +470,7 @@ Psin-XP_006126818.1  PREDICTED: caspase-1-like [Pelodiscus sinensis]
 
 ```
 
-This is an excellent way to get an initial feel for how clean the orthogroups are, how well these genes have been annotated in RefSeq, and whether there are any previously unrecognized orthogroups. For example, almost all of the bird caspase records are annotated and almost all of the annotations are sorted perfectly into the clusters returned by RD-MCL. Out of the 466 sequences analyzed, three are labelled as `uncharacterized` and six are labelled differently from the remaining sequences in their cluster:
+This is an excellent way to get an initial feel for how clean the orthogroups are, how well these genes have been annotated in RefSeq, and whether there are any previously unrecognized orthogroups. For example, almost all of the bird caspase records are annotated and almost all of the annotations are sorted perfectly into the clusters returned by RD-MCL. Out of the 466 sequences analyzed, three are labelled as `uncharacterized` and six are labelled differently from the remaining sequences in their cluster. All of these are listed below:
 
 ```text
 group_0_4 (putative caspase-10)
@@ -528,7 +525,7 @@ Talb-XP_009966940.1  PREDICTED: caspase-3-like [Tyto alba]
 
 ``` 
 
-For the sequences that appear misplaced, is it a failing of RD-MCL, or are they misannotated? It's easy enough to test by creating a gene tree with the questionable sequence(s), a few sequences from the group it has been assigned to, and a few sequences from the group it is annotated as belonging to. The example below looks at the issue in group_0_4:
+For the sequences that appear misplaced, is it a failing of RD-MCL or are they misannotated in the public database? It's easy enough to test by creating a gene tree with the questionable sequence(s), a few sequences from the group it has been assigned to, and a few sequences from the group it is annotated as belonging to. The example below looks at the issue in group_0_4:
 
 ```bash
 $: seqbuddy bird_casps.fa --pull_records 'Mgal-XP_010711743' 'Mnub-XP_008941675' 'Mund-XP_005140102' 'Mund-XP_005144727' 'Nnip-XP_009460550' 'Nnot-XP_010017544' 'Mgal-XP_010711755' 'Muni-XP_010177246' 'Mvit-XP_008929353' 'Nmel-XP_021256512' | \
@@ -543,14 +540,38 @@ Clearly, the two _Melopsittacus undulatus_ sequences have been assigned the wron
 [<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mislabelled_test_trees.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mislabelled_test_trees.png)
 
 
-The [group_by_cluster](group_by_cluster) program is quite flexible, allowing you to pick out specific clusters with the `--group` flag, allows you to output the clusters in a 
-
-
 ### Step 7: Visualize RD-MCL results
+To generate a nice visual representation of your RD-MCL results, use the included [homolog_tree_builder](homolog_tree_builder) program. It will convert the final_clusters.txt file into a nexus formatted tree file, combining each group into a color coded polytomy. 
+
+```
+$: homolog_tree_builder bird/final_clusters.txt > bird/bird_casps.nex
+```
+
+Use your favorite phylogenetic tree visualization software to open up the file (I recommend [FigTree](http://tree.bio.ed.ac.uk/software/figtree/)). In the tree below, I have exported the image as SVG and annotated each cluster with the appropriate name in Adobe Illustrator.
+
+[<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/bird_casps.nex.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/bird_casps.nex.png) 
+
+It was easy to miss while scrolling through the list of accessions and gene descriptions, but visualizing the data in this way makes it clear that two large clusters are present for Caspase-3 as well as for Caspase-8. So what might be the most probable explanations for each of these two observation?
+
+* A single large orthogroup was incorrectly split into two by RD-MCL
+* The gene split into two paralogs somewhere deep in the ancestry of the _Archelosauria_ 
+* The genes in the orthogroup have been incorrectly annotated
+
+__Still working on this  tutorial__
+
+It would seem that these are cases (of the many, many, many cases) where automated annotation pipelines have assigned a name based on an initial best match from a public database, and these names have propagated as more sequencing projects are deposited into RefSeq. 
+
+
+Papers using the paralogs of chicken Casp3 and Casp8 that have been annotated as such in GenBank, but make no mention of the other two (labelled as 'uncharacterized protein' and 'initiator caspase', respectively).
+
+* [Yang J., et al. **2017**, _J. Inorg. Bio._](https://doi.org/10.1016/j.jinorgbio.2017.02.006)
+* [Wan C., et al. **2016**, _PLOSone_](https://doi.org/10.1371/journal.pone.0147950)
+* [Huang XY., et al. **2017**, _BMC Immunol._](https://doi.org/10.1186/s12865-017-0199-7)
+
 
 
 ### Step 8: Assign orthogroup names
-__Still working on this  tutorial__
+The [group_by_cluster](group_by_cluster) program has four different 'modes', `list`, `sequences`, `alignments`, and `consensus`. 
 
 ### Step 9: Assign the sequences not included in RD-MCL to the correct orthogroups
 
