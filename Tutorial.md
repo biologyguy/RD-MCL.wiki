@@ -63,7 +63,7 @@ We will begin by searching the well-curated [RefSeq database](https://www.ncbi.n
 
 Launch DatabaseBuddy and follow along. Hopefully the DatabaseBuddy commands will be intuitive, but if you're feeling lost there's a [BuddySuite tutorial](https://github.com/biologyguy/BuddySuite/wiki/Tutorial) that you may want to go through before continuing:
 
-```bash
+```text
 $: databasebuddy
 
 DbBuddy> database ncbi_prot
@@ -79,7 +79,7 @@ If all has gone well, you should see a similar output as shown below after runni
 
 You'll notice that our search has pulled in a few more sequences than we wanted, but NP_116764.2 (highlighted) looks like the primary isoform, so `keep` that one and `fetch` the sequence as a GenBank file.
 
-```bash
+```text
 DbBuddy> keep "NP_116764.2"
 
 DbBuddy> fetch
@@ -94,7 +94,7 @@ DbBuddy> quit
 ### Step 2: PSI-BLAST search RefSeq for CASc domains
 We are starting with the human caspase-2 sequence because it is well curated. As stated in the [preamble](Tutorial#preamble), the catalytic CASc domain is the common feature we have assigned to the family, so let's use [SeqBuddy](https://github.com/biologyguy/BuddySuite/wiki/SeqBuddy) to extract that feature from caspase2 and redirect it into a FASTA file.
 
-```bash
+```text
 $: seqbuddy hsap_casp2.gb --extract_feature_sequences CASc --out_format fasta > hsap_casp2_casc.fa
 
 ```
@@ -113,14 +113,14 @@ After the third or fourth iteration, you should be seeing less than ten new reco
 
 Rename the file to something a little more meaningful.
 
-```bash
+```text
 $: mv /path/to/Downloads/<name of your file> ./casc_blast.csv
 ```
 
 ### Step 3: Filter BLAST hits
 Pull out the uniq accession numbers from the hit table using the following UNIX commands and regular expression:
 
-```bash
+```text
 $: cut -f2 -d "," casc_blast.csv | \
 awk 'match($0,"[NX]P_[0-9]+(.[0-9]+)?") {print substr($0,RSTART,RLENGTH)}' | \
 sort | uniq > casc_blast_accns.txt
@@ -128,7 +128,7 @@ sort | uniq > casc_blast_accns.txt
 
 Now load the accessions up into DatabaseBuddy to get a better look at what was returned.
 
-```
+```text
 $: databasebuddy casc_blast_accns.txt
 
 DbBuddy> sort organism
@@ -140,7 +140,7 @@ DbBuddy> show 100
 
 Many of the records are alternate splice variants/isoforms. Although this is useful information in many contexts, splice variants are not homologs (they are literally the same gene!), so they need to be filtered down to a representative transcript. Let's remove everything except the primary variants, and also get rid of anything marked as partial or LOW QUALITY.
 
-```bash
+```text
 DbBuddy> remove "[iI]soform (X1[0-9]|X[2-9])" "[iI]soform (1[0-9]|[2-9])" "[iI]soform [b-zB-Z]"
 
 DbBuddy> remove "LOW QUALITY PROTEIN" "partial"
@@ -151,9 +151,9 @@ This leaves just under 3,000 sequences.
 
 [<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/db_filter1.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/db_filter1.png)
 
-If we sort the records from largest to smallest, we also see a few that are very large. The average caspase is less than 400 residues, so let's filter out the thirty-ish sequences that are greater than 1000 residues. RD-MCL may still run fine if you leave these sequences in, but the long stretches of non-homologous residues could throw off the multiple sequence aligner, which would reduce the accuracy of the underlying similarity score calculations.
+If we sort the records from largest to smallest, we also see a few that are very large. The average caspase is less than 400 residues, so let's filter out the thirty-ish sequences that are greater than 1000 residues. RD-MCL will still run fine if you leave these sequences in, but they will slow things down considerably.
 
-```bash
+```text
 DbBuddy> sort length reverse
 
 DbBuddy> show 100
@@ -164,7 +164,7 @@ DbBuddy> remove (length>1000)
 
 Fetch the records and save them in GenBank format:
 
-```bash
+```text
 DbBuddy> fetch
 
 DbBuddy> format genbank
@@ -178,7 +178,7 @@ DbBuddy> quit
 ### Step 4: Select sequences for RD-MCL
 Use the SeqBuddy command [taxonomic_breakdown](https://github.com/biologyguy/BuddySuite/wiki/SB-Taxonomic-breakdown) to visualize the taxonomic spread of the records you just curated (the integer value passed in specifies the depth of the breakdown):
 
-```bash
+```text
 $: seqbuddy refseq_casps.gb --taxonomic_breakdown 3
 
 Eukaryota    2957
@@ -214,7 +214,7 @@ The first thing that should be jumping out at you is how unbalanced the taxonomi
 
 RD-MCL deals reasonably well with imbalances, but the final results will be cleaner and easier to interpret if we start by focusing on some of the clades with high coverage. Let's begin by digging deeper into the distribution within the chordates:
 
-```bash
+```text
 $: seqbuddy refseq_casps.gb --keep_taxa Chordata | seqbuddy --taxonomic_breakdown 6
 
 Eukaryota    1996
@@ -245,7 +245,7 @@ Eukaryota    1996
 
 Great! It looks like three distinct groups within the Euteleostomi have high coverage: the _Actinopterygii_ (fish), _Archelosauria_ (turtles, crocodiles, birds), and _Mammalia_. Run `--taxonomic_breakdown 0` on each of these clades in turn and observe the number of genes present in each species, this will give you an approximate idea as to how many orthogroups to expect:
 
-```bash
+```text
 $: seqbuddy refseq_casps.gb --keep_taxa Archelosauria | seqbuddy --taxonomic_breakdown 0
 
 ...
@@ -283,7 +283,7 @@ By my guess, we should anticipate around 10 major orthogroups for each of these 
 
 Let's prepare each group for RD-MCL:
 
-```bash
+```text
 $: seqbuddy refseq_casps.gb --keep_taxa Actinopterygii | seqbuddy --prepend_organism --out_format fasta > fish_casps.fa
 
 $: seqbuddy refseq_casps.gb --keep_taxa Archelosauria | seqbuddy --delete_taxa Taeniopygia | seqbuddy --prepend_organism --out_format fasta > bird_casps.fa
@@ -294,9 +294,8 @@ $: seqbuddy refseq_casps.gb --keep_taxa Mammalia | seqbuddy --prepend_organism -
 
 We'll also collect the _Arthropoda_ sequences as our fourth group (removing _Camponotus_ to prevent a naming conflict). 
 
-```bash
+```text
 $: seqbuddy refseq_casps.gb --keep_taxa Arthropoda | seqbuddy --delete_taxa Camponotus | seqbuddy --prepend_organism --out_format fasta > arthropod_casps.fa
-
 ```
 
 In each of the commands above, there is a final call to the SeqBuddy function `prepend_organism`. This creates and appends a four character species identifier (first character of the genus name, and first three characters from species) to each gene in the dataset, as is required by RD-MCL. If there are naming conflicts, you can choose to remove any sequences from one of the colliding species, as I chose to do above, or increase the length of the identifier by passing an integer greater than 4 to the `prepend_organism` call. 
@@ -306,7 +305,7 @@ RD-MCL builds all-by-all similarity graphs among the sequences it is provided; t
 
 Running RD-MCL serially is straightforward; at minimum, just call the program and tell it where the sequence file is:
 
-```bash
+```text
 $: rdmcl bird_casps.fa
 ```
 
@@ -317,7 +316,7 @@ If you are following along with your own data, it will probably take a while for
 ### Step 6: First look at RD-MCL results
 After a run has complete, the output directory should have a collection of files and folders that looks like this:
 
-```bash
+```text
 $: ls bird/
 
 alignments/         mcmcmc/             psi_pred/
@@ -444,7 +443,7 @@ group_0_19	1.0149     Psin-XP_006126818.1
 
 Use the [group_by_cluster](group_by_cluster) program (bundled with RD-MCL) to map the definition line from the original sequence file back onto the gene ids and print them out as a list:
 
-```bash
+```text
 $: group_by_cluster bird/final_clusters.txt bird_casps.fa
 
 group_0_0
@@ -527,10 +526,10 @@ Talb-XP_009966940.1  PREDICTED: caspase-3-like [Tyto alba]
 
 For the sequences that appear misplaced, is it a failing of RD-MCL or are they misannotated in the public database? It's easy enough to test by creating a gene tree with the questionable sequence(s), a few sequences from the group it has been assigned to, and a few sequences from the group it is annotated as belonging to. The example below looks at the issue in group_0_4:
 
-```bash
+```text
 $: seqbuddy bird_casps.fa --pull_records 'Mgal-XP_010711743' 'Mnub-XP_008941675' 'Mund-XP_005140102' 'Mund-XP_005144727' 'Nnip-XP_009460550' 'Nnot-XP_010017544' 'Mgal-XP_010711755' 'Muni-XP_010177246' 'Mvit-XP_008929353' 'Nmel-XP_021256512' | \
-alignbuddy --generate_alignment | \
-phylobuddy --generate_tree
+alignbuddy --generate_alignment clustalo | \
+phylobuddy --generate_tree raxml
 ```
 
 [<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/casp_10_8.nwk.png" width=30%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/casp_10_8.nwk.png)
@@ -553,9 +552,102 @@ Use your favorite phylogenetic tree visualization software to open up the file (
 
 It was easy to miss while scrolling through the list of accessions and gene descriptions, but visualizing the data in this way makes it clear that two large clusters are present for Caspase-3 as well as for Caspase-8. So what might be the most probable explanations for each of these two observation?
 
-* A single large orthogroup was incorrectly split into two by RD-MCL
-* The gene split into two paralogs somewhere deep in the ancestry of the _Archelosauria_ 
-* The genes in the orthogroup have been incorrectly annotated
+1. A single large orthogroup was incorrectly split into two by RD-MCL
+1. The two orthogroups represent 'recent' paralogs
+1. The genes in one or both orthogroups have been incorrectly assigned in the database
+
+All three hypotheses are fairly easy to test.
+
+##### Hypothesis 1) RD-MCL is to blame
+If a maximum likelihood tree is constructed from the members of both putative orthogroups with the same name (and an outgroup, to make the visualization clearer) and the clusters are monophyletic, we can safely trust the RD-MCL result.
+
+Below, I've used the `seqs` mode and `--group` flag of [group_by_cluster](group_by_cluster) to pull out both of the Casp3 and Casp8 orthogroups, plus Casp9 as an outgroup.
+
+```text
+$: group_by_cluster bird/final_clusters.txt bird_casps.fa seqs --group group_0_0 group_0_10 group_0_3 group_0_7 group_0_8 | \
+seqbuddy --order_recs_by_len | \
+alignbuddy --generate_alignment clustalo "--pileup" | \
+phylobuddy --generate_tree fasttree -o nexus > casp_3_8_9.nex
+```
+
+[<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/casp_3_8_9.nex.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/casp_3_8_9.nex.png) 
+
+Given how cleanly separated the groups are, we can be confident that RD-MCL is performing as expected.
+
+**Note**: In this example, SeqBuddy was used to order all of the incoming records by sequence length (smallest to largest) and then AlignBuddy called Clustal Omega with the `--pileup` option, which iteratively builds the alignment based on the order of the sequences. This is also the default behavior of RD-MCL, because it ensures that all sequences are anchored to the smallest common domain used to define the protein family.
+
+##### Hypothesis 2) The orthogroups are paralogous
+Now that we have defined our orthogroups, we can analyze the phylogenetic relationships among each of those groups. Simply create a consensus sequence for each cluster and infer a phylogeneic tree from all of the consensus sequences. Again, [group_by_cluster](group_by_cluster) can help us out here by converting each orthogroup into a consensus sequence:
+
+```text
+$: group_by_cluster bird/final_clusters.txt bird_casps.fa cons | \
+alignbuddy --generate_alignment clustalo | \
+phylobuddy --generate_tree raxml -o nexus > casps_consensus.nex
+```
+
+[<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/casps_consensus.nex.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/casps_consensus.nex.png)
+
+Working from consensus sequences cleans up much of the noise and greatly reduces runtime compared to inferring very large trees from hundreds of sequences. Two things pop out from the above tree: 1) The Casp8 orthogroups are most closely related, indicating that they can be considered 'recent' paralogs, and 2) The Casp3 orthogroups are separated by Casp6 and Casp7, which suggests an issue with current nomenclature (see hypothesis 3, below).
+
+To get a better sense of how recent the Casp8 split is, we can look at the taxanomic coverage of each orthogroup:
+
+```text
+$: group_by_cluster bird/final_clusters.txt refseq_casps.gb seqs --group group_0_3 | seqbuddy --taxonomic_breakdown 10
+
+Eukaryota    45
+ |Metazoa    45
+ | |Chordata    45
+ | | |Craniata    45
+ | | | |Vertebrata    45
+ | | | | |Euteleostomi    45
+ | | | | | |Archelosauria    45
+ | | | | | | |Testudines    2
+ | | | | | | | |Cryptodira    2
+ | | | | | | | | |Durocryptodira    1
+ | | | | | | | | |Trionychia    1
+ | | | | | | |Archosauria    43
+ | | | | | | | |Dinosauria    41
+ | | | | | | | | |Saurischia    41
+ | | | | | | | |Crocodylia    2
+ | | | | | | | | |Alligatoridae    2
+
+
+$: group_by_cluster bird/final_clusters.txt refseq_casps.gb seqs --group group_0_7 | seqbuddy --taxonomic_breakdown 10
+
+Eukaryota    38
+ |Metazoa    38
+ | |Chordata    38
+ | | |Craniata    38
+ | | | |Vertebrata    38
+ | | | | |Euteleostomi    38
+ | | | | | |Archelosauria    38
+ | | | | | | |Testudines    1
+ | | | | | | | |Cryptodira    1
+ | | | | | | | | |Durocryptodira    1
+ | | | | | | |Archosauria    37
+ | | | | | | | |Dinosauria    36
+ | | | | | | | | |Saurischia    36
+ | | | | | | | |Crocodylia    1
+ | | | | | | | | |Alligatoridae    1
+```
+
+Both Casp8 paralogs are showing up across the entire taxonomic range that we included in our bird group, which includes turtles and crocodiles, so we can safely infer that the gene duplication is not really _that_ recent; dating back at least 250 million years. That said, they are still clearly more closely related to each other than to any other caspase. We can't really say much more without more information from other taxa outside of the _Archelosauria_, but if you or your friends are working on cell death, inflammation, or immunity in birds, it might be a good idea to keep in mind that there are two distinct bird genes currently labelled as caspase 8.
+
+##### Hypothesis 3) The genes have been annotated incorrectly in RefSeq
+As we will see a bit later, the Casp8 example is not technically a case of misannotation, because both genes _are_ orthologs of mammalian Casp8. It's confusing, to be sure, but not necessarily incorrect. The two Casp3 orthogroups on the other hand are absolutely an annotation error. Both Casp7 and Casp6 share more recent common ancestors with the group_0_0 Casp3 than with the group_0_10 'Casp3'. I'm going to make a bold assumption here that you are not very familiar with creating consensus sequences to infer orthogroup phylogenies (it's not a commonly used method at present), so maybe you're concerned that the issue lies there, and not with the venerable RefSeq. Let's confirm by making a tree from all the sequences in the Casp3, 6, 7 neighborhood, using one of the Casp14 clusters as an outgroup: 
+
+ ```text
+$: group_by_cluster bird/final_clusters.txt bird_casps.fa seqs --group group_0_0 group_0_10 group_0_2 group_0_1 group_0_13 | \
+seqbuddy --order_recs_by_len | \
+alignbuddy --generate_alignment clustalo "--pileup" | \
+phylobuddy --generate_tree fasttree -o nexus > casp_3_6_7_14.nex
+```
+
+[<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/casp_3_6_7_14.nex.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/casp_3_6_7_14.nex.png) 
+
+The result is the same (trust in the consensus!). So what might have caused such a egregious oversight in our **reference** public database!? Okay, let's start by toning down the rhetoric a bit, the folks at NCBI are doing a great job. The 'issue' is that we're sequencing genomes at breakneck speed and there's a ton of evolution to sift through. There isn't enough person-power at any one institution to tease apart all of the intricacies of every gene family, which is why it's now up to the community to perform their own analysis on their pet proteins. But I digress; let's get back to Casp3.
+
+The reason for the misnaming is simple: The group_0_10 'Casp3' is equally related to all of the caspases in group_0_1, group_0_0, and group_0_2. At some point in the recent past, a bird genome was sequenced and gene models were predicted. Those gene models were BLASTed against RefSeq, and the top hit for the gene that now sits in group_0_10 happened to be a Casp3, just marginally better than its hits against Casp6 and Casp7. Now, when the next bird genome was sequenced, its top hit was very clearly the faux-Casp3 from the first bird genome, and thus the annotation propagated. I assure you, all of RefSeq is riddled with cases like this.
 
 __Still working on this  tutorial__
 
