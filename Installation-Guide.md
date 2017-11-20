@@ -44,3 +44,6 @@ $: cd RD-MCL
 $: python3 setup.py install clean
 $: rdmcl -setup
 ```
+
+## Dependencies
+#### HMMER3
