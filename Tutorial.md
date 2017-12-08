@@ -27,7 +27,7 @@ Before we get started, you will need to ensure that:
 1. [Python3 and RD-MCL](Installation-Guide) are installed
 1. [BuddySuite](https://github.com/biologyguy/BuddySuite/wiki/Installation-Guide) is installed
 1. The alignment program [Clustal Omega](Clustal-Omega) is installed
-1. You have an active internet connection on the machine you will be follow along on
+1. You have an active internet connection on the machine you will be running RD-MCL on
 1. **Optional**: Phylogenetic tree visualization software ([FigTree](http://tree.bio.ed.ac.uk/software/figtree/) is a very good choice)
 
 ### List of files created through the tutorial
@@ -65,7 +65,9 @@ Launch DatabaseBuddy and follow along. Hopefully the DatabaseBuddy commands will
 
 ```text
 $: databasebuddy
+```
 
+```text
 DbBuddy> database ncbi_prot
 
 DbBuddy> search "Homo sapiens[Organism] AND caspase-2*[Protein Name] AND srcdb_refseq[PROP]"
@@ -96,7 +98,6 @@ We are starting with the human caspase-2 sequence because it is well curated. As
 
 ```text
 $: seqbuddy hsap_casp2.gb --extract_feature_sequences CASc --out_format fasta > hsap_casp2_casc.fa
-
 ```
 
 Now use PSI-BLAST to query the RefSeq database for other sequences containing a CASc domain. Navigate to the [NCBI BLASTP web portal](https://blast.ncbi.nlm.nih.gov/Blast.cgi?CMD=Web&PAGE=Proteins&PROGRAM=blastp&RUN_PSIBLAST=on) and run your search after changing the default parameters as marked with red arrows below:
@@ -130,7 +131,9 @@ Now load the accessions up into DatabaseBuddy to get a better look at what was r
 
 ```text
 $: databasebuddy casc_blast_accns.txt
+```
 
+```text
 DbBuddy> sort organism
 
 DbBuddy> show 100
@@ -144,14 +147,13 @@ Many of the records are alternate splice variants/isoforms. Although this is use
 DbBuddy> remove "[iI]soform (X1[0-9]|X[2-9])" "[iI]soform (1[0-9]|[2-9])" "[iI]soform [b-zB-Z]"
 
 DbBuddy> remove "LOW QUALITY PROTEIN" "partial"
-
 ```
 
 This leaves just under 3,000 sequences.
 
 [<img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/db_filter1.png" />](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/db_filter1.png)
 
-If we sort the records from largest to smallest, we also see a few that are very large. The average caspase is less than 400 residues, so let's filter out the thirty-ish sequences that are greater than 1000 residues. RD-MCL will still run fine if you leave these sequences in, but they will slow things down considerably.
+If we sort the records from largest to smallest, we also see a few that are very large. The average caspase is less than 400 residues, so let's filter out the thirty-ish sequences that are greater than 1000 residues. RD-MCL will still run if you leave these sequences in, but they really slow down the internal multiple sequence alignments.
 
 ```text
 DbBuddy> sort length reverse
@@ -159,7 +161,6 @@ DbBuddy> sort length reverse
 DbBuddy> show 100
 
 DbBuddy> remove (length>1000)
-
 ```
 
 Fetch the records and save them in GenBank format:
@@ -172,7 +173,6 @@ DbBuddy> format genbank
 DbBuddy> write refseq_casps.gb
 
 DbBuddy> quit
-
 ```
 
 ### Step 4: Select sequences for RD-MCL
@@ -180,7 +180,9 @@ Use the SeqBuddy command [taxonomic_breakdown](https://github.com/biologyguy/Bud
 
 ```text
 $: seqbuddy refseq_casps.gb --taxonomic_breakdown 3
+```
 
+```text
 Eukaryota    2957
  |Metazoa    2957
  | |Hemichordata    18
@@ -210,13 +212,15 @@ Eukaryota    2957
  | | |Arthropoda    605
 ```
 
-The first thing that should be jumping out at you is how unbalanced the taxonomic distribution is. There is currently a strong bias in our public databases towards vertebrates and to a lesser extent insects, so don't be fooled into thinking there is a dearth of caspases throughout broad swaths of the _Metazoa_; in reality, we just haven't sequenced them yet. 
+The first thing that should be jumping out at you is how unbalanced the taxonomic distribution is. There is currently a strong bias in our public databases towards vertebrates and, to a lesser extent, insects, so don't be fooled into thinking there is a dearth of caspases throughout broad swaths of the _Metazoa_; in reality, we just haven't sequenced them yet. 
 
 RD-MCL deals reasonably well with imbalances, but the final results will be cleaner and easier to interpret if we start by focusing on some of the clades with high coverage. Let's begin by digging deeper into the distribution within the chordates:
 
 ```text
 $: seqbuddy refseq_casps.gb --keep_taxa Chordata | seqbuddy --taxonomic_breakdown 6
+```
 
+```text
 Eukaryota    1996
  |Metazoa    1996
  | |Chordata    1996
@@ -247,7 +251,9 @@ Great! It looks like three distinct groups within the Euteleostomi have high cov
 
 ```text
 $: seqbuddy refseq_casps.gb --keep_taxa Archelosauria | seqbuddy --taxonomic_breakdown 0
+```
 
+```text
 ...
  | | | | | | | | | | | | | | |Passeroidea    23
  | | | | | | | | | | | | | | | |Estrildidae    18
@@ -286,22 +292,21 @@ Let's prepare each group for RD-MCL:
 ```text
 $: seqbuddy refseq_casps.gb --keep_taxa Actinopterygii | seqbuddy --prepend_organism --out_format fasta > fish_casps.fa
 
-$: seqbuddy refseq_casps.gb --keep_taxa Archelosauria | seqbuddy --delete_taxa Taeniopygia | seqbuddy --prepend_organism --out_format fasta > bird_casps.fa
+$: seqbuddy refseq_casps.gb --keep_taxa Archelosauria | seqbuddy --prepend_organism --out_format fasta > bird_casps.fa
 
 $: seqbuddy refseq_casps.gb --keep_taxa Mammalia | seqbuddy --prepend_organism --out_format fasta > mammal_casps.fa
 ```
-(Note: _Taeniopygia_ was deleted because it's name clashed with a species in another clade that was less well covered)
 
-We'll also collect the _Arthropoda_ sequences as our fourth group (removing _Camponotus_ to prevent a naming conflict). 
+We'll also collect the _Arthropoda_ sequences as our fourth group. 
 
 ```text
-$: seqbuddy refseq_casps.gb --keep_taxa Arthropoda | seqbuddy --delete_taxa Camponotus | seqbuddy --prepend_organism --out_format fasta > arthropod_casps.fa
+$: seqbuddy refseq_casps.gb --keep_taxa Arthropoda | seqbuddy --prepend_organism --out_format fasta > arthropod_casps.fa
 ```
 
-In each of the commands above, there is a final call to the SeqBuddy function `prepend_organism`. This creates and appends a four character species identifier (first character of the genus name, and first three characters from species) to each gene in the dataset, as is required by RD-MCL. If there are naming conflicts, you can choose to remove any sequences from one of the colliding species, as I chose to do above, or increase the length of the identifier by passing an integer greater than 4 to the `prepend_organism` call. 
+In each of the commands above, there is a final call to the SeqBuddy function `prepend_organism`. This creates and appends a species identifier (first character of the genus name, first three characters from the species, and an integer if there would otherwise be a naming conflict) to each gene in the data-set, as is required by RD-MCL. 
 
 ### Step 5: Run RD-MCL
-RD-MCL builds all-by-all similarity graphs among the sequences it is provided; this step can become very computationally expensive because these types of problems grow quadratically (i.e., doubling the number of sequences quadruples the runtime, at minimum). On my workstation, which runs 12 hyper-threaded processors, I can process 100 sequences in a few hours, while 800 sequences takes more than a week. If you have access to a cluster, I strongly recommend [parallelizing the job](Parallelizing-on-a-Cluster) for more than a couple hundred sequences.
+RD-MCL builds all-by-all similarity graphs among the sequences it is provided; this step can be very computationally expensive because these types of problems grow quadratically (i.e., doubling the number of sequences quadruples the runtime, at minimum). On my workstation, which runs 12 hyper-threaded processors, I can process 100 sequences in a few hours, while 800 sequences takes more than a week. If you have access to a cluster, I strongly recommend [parallelizing the job](Parallelizing-on-a-Cluster) for more than a couple hundred sequences.
 
 Running RD-MCL serially is straightforward; at minimum, just call the program and tell it where the sequence file is:
 
@@ -318,9 +323,11 @@ After a run has complete, the output directory should have a collection of files
 
 ```text
 $: ls bird/
+```
 
-alignments/         mcmcmc/             psi_pred/
-cliques.log         orphans.log         rdmcl.log
+```text
+alignments/         hmm/                mcmcmc/
+psi_pred/           placement.log       rdmcl.log
 final_clusters.txt  paralog_cliques     sim_scores/
 sqlite_db.sqlite
 ```
@@ -330,9 +337,9 @@ File/folder | Description
 alignments/ | The MSAs used to generate the all-by-all similarity scores for each final cluster
 mcmcmc/     | The output of each mcmcmc chain for each final cluster
 psi_pred/   | Secondary structure .ss2 files for each input sequence
-cliques.log | Output from reciprocal best hit (RBH) clique searches
-orphans.log | Output from orphaned sequence (clusters of 1 or 2) placement search
-rdmcl.log   | Description of the run
+hmm/        | Collection of hidden Markov model files
+placement.log      | Final sequence placement into clusters log
+rdmcl.log          | Description of the run
 final_clusters.txt | **Your main result!**
 paralog_cliques    | List of RBH paralogs extracted from the dataset before running RDMCL
 sim_scores/        | All-by-all similarity graphs for each final cluster
@@ -345,7 +352,9 @@ The **rdmcl.log** file gives a full breakdown of all parameters used to generate
 
 ```text
 $: cat bird/rdmcl.log
+```
 
+```text
 *************************** Recursive Dynamic Markov Clustering ****************************
 RD-MCL version 1.0.4
 
@@ -360,16 +369,16 @@ Questions/comments/concerns can be directed to Steve Bond, steve.bond@nih.gov
 ********************************************************************************************
 
 Function call: /home/bondsr/bioinf_tools/rdmcl bird_casps.fa -o bird_casps -rs 1 -q -cpu 16 -wdb /data/bondsr/workers/ -psi psipred
-Date: 10:20-21-09-2017
+Date: 10:20-21-12-2017
 
 ** Environment setup **
 Random seed used for this run: 1
 
-Working directory: /spin1/users/bondsr/caspases
+Working directory: /data/bondsr/caspases
 Output directory:
-    /spin1/users/bondsr/caspases/bird_casps
-SeqBuddy version: 1.3.b1
-AlignBuddy version: 1.3.b1
+    /data/bondsr/caspases/bird_casps
+SeqBuddy version: 1.3.0
+AlignBuddy version: 1.3.0
 
 Alignment method: CLUSTALO 1.2
 Alignment calls: $: clustalo --pileup
@@ -422,7 +431,9 @@ The **first column** is the group name assigned to the cluster. The **second col
 
 ```text
 $: cat bird/final_clusters.txt
+```
 
+```text
 group_0_0	156.485    Acar-XP_010171751.1	Achl-XP_009067452.1	Achr-XP_011577228.1	Acyg-XP_013035279.1	Afor-XP_009275633.1	Amis-XP_006263939.1	Apla-XP_005030551.1	Asin-XP_006026683.1	Breg-XP_010308818.1	Brhi-XP_010129400.1	Cann-XP_008490097.1	Cbra-XP_008639693.1	Ccan-XP_009563972.1	Ccri-XP_009697353.1	Cjap-XP_015716892.1	Cliv-XP_005500235.1	Cmyd-XP_007054526.1	Cpel-XP_010000752.1	Cpor-XP_019390228.1	Cpug-XP_014800971.1	Cpug-XP_014817667.1	Cvoc-XP_009890080.1	Egar-XP_009640697.1	Falb-XP_005045177.1	Fche-XP_005445415.1	Fgla-XP_009570651.1	Fper-XP_005230888.1	Gfor-XP_005415590.1	Ggal-NP_990056.1	Ggan-XP_019377451.1	Gste-XP_009810205.1	Halb-XP_009922022.1	Lcor-XP_017664322.1	Ldis-XP_009958677.1	Lstr-XP_021399050.1	Mnub-XP_008944070.1	Mund-XP_005149203.1	Muni-XP_010182555.1	Mvit-XP_008923018.1	Nmel-XP_021249038.1	Nnip-XP_009473093.1	Nnot-XP_010009471.1	Ohoa-XP_009932264.1	Pade-XP_009328950.1	Pcar-XP_009512955.1	Pcri-XP_009479867.1	Pgut-XP_010078873.1	Phum-XP_005517714.1	Plep-XP_010281454.1	Pmaj-XP_015479949.1	Ppub-XP_009909179.1	Svul-XP_014745174.1	Talb-XP_009970400.1	Tery-XP_009988707.1	Zalb-XP_005483896.1
 group_0_1	114.5807   Acar-XP_010163578.1	Acyg-XP_013040763.1	Afor-XP_019326128.1	Apla-XP_021128354.1	Asin-XP_006025610.2	Avit-XP_009875221.1	Breg-XP_010310914.1	Brhi-XP_010134615.1	Cann-XP_008497831.1	Ccan-XP_009563276.1	Ccor-XP_010410023.1	Ccri-XP_009699574.1	Cjap-XP_015717471.1	Cmac-XP_010124189.1	Cmyd-XP_007054543.1	Cpel-XP_010002388.1	Cpic-XP_005287972.1	Cstr-XP_010200177.1	Cvoc-XP_009883787.1	Egar-XP_009647487.1	Fgla-XP_009578173.1	Fper-XP_013155138.1	Ggal-NP_990057.1	Halb-XP_009924247.1	Hleu-XP_010584548.1	Lcor-XP_017661517.1	Ldis-XP_009947440.1	Mgal-XP_010708306.2	Mund-XP_005148683.1	Muni-XP_010187950.1	Mvit-XP_017927808.1	Nmel-XP_021252130.1	Nnip-XP_009472930.1	Nnot-XP_010015536.1	Ohoa-XP_009930434.1	Pade-XP_009325341.1	Pcar-XP_009511931.1	Pcri-XP_009483599.1	Pgut-XP_010082525.1	Phum-XP_005517572.1	Plep-XP_010290767.1	Pmaj-XP_015480600.1	Ppub-XP_009903163.1	Psin-XP_014427079.1	Talb-XP_009966306.1	Tery-XP_009977213.1	Tgut-XP_010222071.1
 group_0_3	108.1061   Aaus-XP_013807675.1	Acar-XP_010165008.1	Achl-XP_009074487.1	Afor-XP_009282932.1	Amis-XP_006272609.1	Apla-XP_021124568.1	Asin-XP_006022170.1	Avit-XP_009876853.1	Breg-XP_010296001.1	Cann-XP_008494157.1	Ccan-XP_009558078.1	Ccor-XP_010404904.1	Ccri-XP_009701337.1	Cjap-XP_015723635.1	Cliv-XP_021155180.1	Cmac-XP_010125640.1	Cmyd-XP_007072003.1	Cpel-XP_010005641.1	Cpug-XP_014818396.1	Cstr-XP_010197451.1	Ehel-XP_010147130.1	Falb-XP_005049235.1	Fgla-XP_009583493.1	Gfor-XP_005415993.1	Ggal-NP_001038154.1	Gste-XP_009807896.1	Halb-XP_009924273.1	Lcor-XP_017693623.1	Ldis-XP_009949365.1	Lstr-XP_021411019.1	Mgal-XP_010711755.1	Muni-XP_010177246.1	Mvit-XP_008929353.1	Nmel-XP_021256512.1	Nnot-XP_010017555.1	Pade-XP_009331031.1	Pcar-XP_009500812.1	Pcri-XP_009482626.1	Pgut-XP_010071041.1	Plep-XP_010288743.1	Ppub-XP_009894798.1	Psin-XP_014434339.1	Scam-XP_009682550.1	Svul-XP_014734940.1	Talb-XP_009963925.1
@@ -445,7 +456,9 @@ Use the [group_by_cluster](group_by_cluster) program (bundled with RD-MCL) to ma
 
 ```text
 $: group_by_cluster bird/final_clusters.txt bird_casps.fa
+```
 
+```text
 group_0_0
 Acar-XP_010171751.1  PREDICTED: caspase-3 [Antrostomus carolinensis]
 Achl-XP_009067452.1  PREDICTED: caspase-3 [Acanthisitta chloris]
@@ -466,7 +479,6 @@ Svul-XP_014734869.1  PREDICTED: caspase-8-like [Sturnus vulgaris]
 
 group_0_19
 Psin-XP_006126818.1  PREDICTED: caspase-1-like [Pelodiscus sinensis]
-
 ```
 
 This is an excellent way to get an initial feel for how clean the orthogroups are, how well these genes have been annotated in RefSeq, and whether there are any previously unrecognized orthogroups. For example, almost all of the bird caspase records are annotated and almost all of the annotations are sorted perfectly into the clusters returned by RD-MCL. Out of the 466 sequences analyzed, three are labelled as `uncharacterized` and six are labelled differently from the remaining sequences in their cluster. All of these are listed below:
@@ -521,7 +533,6 @@ Ggan-XP_019356914.1  PREDICTED: caspase-3-like [Gavialis gangeticus]
 Pade-XP_009333346.1  PREDICTED: caspase-3-like [Pygoscelis adeliae]
 Psin-XP_006129195.1  PREDICTED: caspase-7-like [Pelodiscus sinensis]
 Talb-XP_009966940.1  PREDICTED: caspase-3-like [Tyto alba]
-
 ``` 
 
 For the sequences that appear misplaced, is it a failing of RD-MCL or are they misannotated in the public database? It's easy enough to test by creating a gene tree with the questionable sequence(s), a few sequences from the group it has been assigned to, and a few sequences from the group it is annotated as belonging to. The example below looks at the issue in group_0_4:
@@ -554,11 +565,11 @@ Use your favorite phylogenetic tree visualization software to open up the file (
 ### Step 8: Piecing together evolutionary puzzles in bird caspases
 It was easy to miss while scrolling through the list of accessions and gene descriptions, but visualizing the data in tree form makes it clear that two large clusters are present for Caspase-3 as well as for Caspase-8. So what might be the most probable explanations for each of these two observation?
 
-1. A single large orthogroup was incorrectly split into two by RD-MCL
-1. The two orthogroups represent 'recent' paralogs
-1. The genes in one or both orthogroups have been incorrectly assigned in the database
+1. Was a single large orthogroup incorrectly split into two by RD-MCL?
+1. Do the two orthogroups represent 'recent' paralogs?
+1. Have the genes in one or both orthogroups been incorrectly assigned in the database?
 
-All three hypotheses are fairly easy to test.
+All three possibilities are fairly easy to test.
 
 ##### Hypothesis 1) RD-MCL is to blame
 Our RD-MCL result will be supported if the members of both putative orthogroups form monophyletic clades on a maximum likelihood tree. Below, the `seqs` mode and `--group` flag of [group_by_cluster](group_by_cluster) are used to pull out both of the Casp3 and Casp8 orthogroups, plus Casp9 as an outgroup.
@@ -577,7 +588,7 @@ Given how cleanly separated the groups are, it's pretty safe to say that RD-MCL 
 **Note**: In this example, SeqBuddy was used to order all of the incoming records by sequence length from smallest to largest, then AlignBuddy called Clustal Omega with the `--pileup` option. 'Pileup' iteratively builds the alignment based on the order of the sequences provided, which ensures that all sequences are anchored to the smallest common domain used to define the protein family. This is also the default behavior of RD-MCL.
 
 ##### Hypothesis 2) The orthogroups are paralogous
-Now that orthogroups are defined, the phylogenetic relationships among each of those groups can be analyzed. To do so, first create a consensus sequence for each cluster and then infer a tree from there. Again, [group_by_cluster](group_by_cluster) can help us out by converting each orthogroup into a consensus sequence:
+Now that orthogroups are defined, the phylogenetic relationships among each of those groups can be analyzed. To do so, first create a consensus sequence for each cluster and then infer a tree from there. Again, [group_by_cluster](group_by_cluster) can help us out by converting each orthogroup into a consensus sequence by passing in the keyword `cons`:
 
 ```text
 $: group_by_cluster bird/final_clusters.txt bird_casps.fa cons | \
@@ -596,7 +607,9 @@ To get a better sense of how recent the Casp8 split is, we can look at the taxon
 
 ```text
 $: group_by_cluster bird/final_clusters.txt refseq_casps.gb seqs --group group_0_3 | seqbuddy --taxonomic_breakdown 10
+```
 
+```text
 Eukaryota    45
  |Metazoa    45
  | |Chordata    45
@@ -613,10 +626,13 @@ Eukaryota    45
  | | | | | | | | |Saurischia    41
  | | | | | | | |Crocodylia    2
  | | | | | | | | |Alligatoridae    2
+```
 
-
+```text
 $: group_by_cluster bird/final_clusters.txt refseq_casps.gb seqs --group group_0_7 | seqbuddy --taxonomic_breakdown 10
+```
 
+```text
 Eukaryota    38
  |Metazoa    38
  | |Chordata    38
@@ -638,7 +654,9 @@ Both Casp8 paralogs are showing up across the entire taxonomic range included in
 
 
 ##### Hypothesis 3) The genes have been annotated incorrectly in RefSeq
-As we will see a bit later, the Casp8 example is not technically a case of misannotation, because both genes _are_ orthologs of mammalian Casp8. It's confusing, to be sure, but not necessarily incorrect. The two Casp3 orthogroups on the other hand are absolutely an annotation error. Both Casp7 and Casp6 share more recent common ancestors with the group_0_0 Casp3 than with the group_0_10 'Casp3'. Perhaps you are not familiar with phylogenies derived from consensus sequences and are concerned that the issue lies there, instead of with the venerable RefSeq. Let's confirm by making a tree from all the sequences in the Casp3, 6, 7 neighborhood, using one of the Casp14 clusters as an outgroup: 
+As we will see a bit later, the Casp8 example is not technically a case of misannotation, because both genes _are_ orthologs of mammalian Casp8. It's confusing, but not necessarily incorrect. The two Casp3 orthogroups on the other hand are absolutely an annotation error. Both Casp7 and Casp6 share more recent common ancestors with the group_0_0 Casp3 than with the group_0_10 'Casp3'. 
+
+Consensus sequence phylogenies are not very common at present, so let's quickly alleviate any misgivings you may have about using them here. Make a tree from all the sequences in the Casp3, 6, 7 neighborhood, using one of the Casp14 clusters as an outgroup: 
 
  ```text
 $: group_by_cluster bird/final_clusters.txt bird_casps.fa seqs --group group_0_0 group_0_10 group_0_2 group_0_1 group_0_13 | \
@@ -654,7 +672,7 @@ The result is the same (trust in the consensus!). So what might have caused such
 The reason for the misnaming is simple: The group_0_10 'Casp3' is equally related to all of the caspases in group_0_1, group_0_0, and group_0_2. At some point in the recent past, a bird genome was sequenced and gene models were predicted. Those gene models were BLASTed against RefSeq, and the top hit for the gene that now sits in group_0_10 happened to be a Casp3, just marginally better than its hits against Casp6 and Casp7. When the next bird genome was sequenced, of course its top hit the faux-Casp3 from the first bird genome, and thus the annotation propagated. I assure you, RefSeq is riddled with cases like this.
 
 ### Step 9: Piecing together deeper evolutionary puzzles in caspases
-The bird caspases are a very easy group to work with because the orthogroups are cleanly separated from one another. The mammals are only slightly more difficult.
+The bird caspases are a very easy group to work with because the orthogroups are so cleanly separated from one another. The mammals are only slightly more difficult.
 
 ```text
 $: homolog_tree_builder mammal/final_clusters.txt > mammal/mammal_casps.nex
@@ -676,7 +694,9 @@ As mentioned earlier, including the small clusters of orphaned sequences can clu
 
 ```text
 $: seqbuddy refseq_casps.gb --pull_records 'NP_001107832.1'
+```
 
+```text
 LOCUS       NP_001107832             471 aa            linear   MAM 01-MAY-2016
 DEFINITION  caspase-18 [Monodelphis domestica].
 ACCESSION   NP_001107832
@@ -726,6 +746,9 @@ A greater exploration of how orphaned sequences can be utilized can be found on 
 
 ```text
 $: group_by_cluster mammal/final_clusters.txt mammal_casps.fa cons --min_group_size 5 | \
+```
+
+```text
 seqbuddy --rename_ids "group" "mamm" | \
 alignbuddy --generate_alignment clustalo | \
 phylobuddy --generate_tree raxml -o nexus > mammal/mammal_consensus_min5.nex
@@ -761,8 +784,10 @@ There is almost clear separation between the two clusters, with the exception of
 An interesting pattern is obvious if you look at the list of records for group_0_10 and group_0_14:
 
 ```text
-group_by_cluster mammal/final_clusters.txt mammal_casps.fa --group group_0_10 group_0_14
+$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa --group group_0_10 group_0_14
+```
 
+```text
 group_0_10
 Bbub-XP_006072409.1  PREDICTED: caspase-14 [Bubalus bubalis]
 Bmut-XP_005886849.1  PREDICTED: uncharacterized protein LOC102268844 [Bos mutus]
