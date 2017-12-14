@@ -1,5 +1,9 @@
 ## Main program in the suite. Got orthogroups?
+Before running RD-MCL for the first time, please execute the setup script as follows:
 
+`$: rdmcl -setup`
+
+This will ensure that certain dependencies are properly installed on your system.
 
 
 ### Generalized usage
