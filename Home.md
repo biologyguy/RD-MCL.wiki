@@ -2,3 +2,13 @@
 
 ___
 
+RD-MCL is a Python 3 package for identifying orthogroups from among homologous sequences. The following is a list of the programs included in the suite; click on them for detailed instructions on their use.
+
+* [rdmcl](rdmcl)
+* [launch_workers](launch_workers)
+* [reset_workers](reset_workers)
+* [monitor_dbs](monitor_dbs)
+* [group_by_cluster](group_by_cluster)
+* [compare_homolog_groups](compare_homolog_groups)
+
+A full walkthrough [tutorial is available here](Tutorial).
