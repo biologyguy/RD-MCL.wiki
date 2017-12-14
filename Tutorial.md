@@ -130,7 +130,7 @@ sort | uniq > casc_blast_accns.txt
 Now load the accessions up into DatabaseBuddy to get a better look at what was returned.
 
 ```text
-$: databasebuddy casc_blast_accns.txt
+$: databasebuddy casc_blast_accns.txt -d ncbi_prot
 ```
 
 ```text
