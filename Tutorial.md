@@ -123,7 +123,7 @@ Pull out the uniq accession numbers from the hit table using the following UNIX 
 
 ```text
 $: cut -f2 -d "," casc_blast.csv | \
-awk 'match($0,"[NX]P_[0-9]+(.[0-9]+)?") {print substr($0,RSTART,RLENGTH)}' | \
+awk 'match($0,\"[NX]P_[0-9]+(.[0-9]+)?\") {print substr($0,RSTART,RLENGTH)}' | \
 sort | uniq > casc_blast_accns.txt
 ```
 
