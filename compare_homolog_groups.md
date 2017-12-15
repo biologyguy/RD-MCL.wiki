@@ -21,7 +21,7 @@ BOL-PanxαD Bab-PanxαE Bfo-PanxαI Dgl-PanxαD
 BOL-PanxαH Dgl-PanxαH Edu-PanxαC
 ```
 
-**rdmcl_clusters_file**: Path to RD-MCL final_clusters.txt file. These files look a little bit different than the
+**rdmcl_clusters_file**: Path to RD-MCL final_clusters.txt file. These files can look a little bit different than the
  example above.
  
 ```text
