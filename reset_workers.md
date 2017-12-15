@@ -12,7 +12,7 @@ If no arguments are passed in, the program will look for the worker databases in
 **args**: All flagged arguments are explained in detail below.
 
 ### Arguments
-#### wrkdb &nbsp;&nbsp;( _path_ )
+#### -wdb, --workdb &nbsp;&nbsp;( _path_ )
 Specify the directory where worker databases are located
 
-`$: reset_workers "/home/worker_dir/`
+`$: reset_workers -wdb "/home/worker_dir/`
