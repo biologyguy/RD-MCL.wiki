@@ -10,5 +10,6 @@ RD-MCL is a Python 3 package for identifying orthogroups from among homologous s
 * [monitor_dbs](monitor_dbs)
 * [group_by_cluster](group_by_cluster)
 * [compare_homolog_groups](compare_homolog_groups)
+* [homolog_tree_builder](homolog_tree_builder)
 
 A full walkthrough [tutorial is available here](Tutorial).
