@@ -567,7 +567,7 @@ Use your favorite phylogenetic tree visualization software to open up the file (
 
 
 ### Step 8: Piecing together evolutionary puzzles in bird caspases
-It was easy to miss while scrolling through the list of accessions and gene descriptions, but visualizing the data in tree form makes it clear that Caspase-8 and Caspase-3 have been subdivided. So what might be the most probable explanations for these observation?
+It was easy to miss while scrolling through the list of accessions and gene descriptions, but visualizing the data in tree form and annotating each cluster relative to the names pulled from RefSeq makes it clear that multiple large clusters exist for both Caspase-8 and Caspase-3. What might be the most probable explanations for this?
 
 1. Was a single large orthogroup incorrectly split up by RD-MCL?
 1. Do the subdivided orthogroups represent 'recent' paralogs?
@@ -576,7 +576,7 @@ It was easy to miss while scrolling through the list of accessions and gene desc
 All three possibilities are fairly easy to test.
 
 ##### Hypothesis 1) RD-MCL is to blame
-Our RD-MCL result will be supported if the members of our putative orthogroups form monophyletic clades on a maximum likelihood tree. Below, the `seqs` mode and `--group` flag of [group_by_cluster](group_by_cluster) are used to pull out the Casp3 and Casp8 orthogroups, plus Casp9 as an outgroup.
+Our RD-MCL result will be supported if the members of each putative orthogroup forms a monophyletic clade on a maximum likelihood tree. Below, the `seqs` mode and `--group` flag of [group_by_cluster](group_by_cluster) are used to pull out the Casp3 and Casp8 orthogroups, plus Casp9 as an outgroup.
 
 ```text
 $: group_by_cluster bird/final_clusters.txt bird_casps.fa seqs --group group_0_0_0 group_0_6 group_0_7 group_0_8 group_0_10 group_0_11 group_0_15 group_0_16 | \
@@ -592,7 +592,7 @@ Given how cleanly separated the groups are, it's pretty safe to say that RD-MCL 
 **Note**: In this example, SeqBuddy was used to order all of the incoming records by sequence length from smallest to largest, then AlignBuddy called Clustal Omega with the `--pileup` option. 'Pileup' iteratively builds the alignment based on the order of the sequences provided, which ensures that all sequences are anchored to the smallest common domain used to define the protein family. This is also the default behavior of RD-MCL.
 
 ##### Hypothesis 2) The orthogroups are paralogous
-Now that orthogroups are defined, the phylogenetic relationships among each of those groups can be analyzed. To do so, first create a consensus sequence for each cluster and then infer a tree from there. Again, [group_by_cluster](group_by_cluster) can help us out by converting each orthogroup into a consensus sequence by passing in the keyword `cons`:
+Now that orthogroups are defined, the phylogenetic relationships among each of those groups can be analyzed. To do so, first create a consensus sequence for each cluster and then infer a tree from there. Again, [group_by_cluster](group_by_cluster) can help us out by converting each orthogroup into a consensus sequence; simply pass in the keyword `cons`:
 
 ```text
 $: group_by_cluster bird/final_clusters.txt bird_casps.fa cons | \
@@ -603,64 +603,14 @@ phylobuddy --generate_tree raxml -o nexus > bird/bird_consensus.nex
 
 [<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/bird_consensus.nex.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/bird_consensus.nex.png)
 
-Working from consensus sequences cleans up much of the noise and greatly reduces runtime compared to inferring very large trees from hundreds of sequences. Two things pop out from the above tree: 1) The Casp8 orthogroups are most closely related, indicating that they can be considered 'recent' paralogs, and 2) The Casp3 orthogroups are separated by Casp6 and Casp7, which suggests an issue with current nomenclature (see hypothesis 3, below).
+Working from consensus sequences cleans up much of the noise and greatly reduces runtime compared to inferring very large trees from hundreds of sequences. Two things pop out from the above tree: 1) The Casp8 orthogroups form a monophyletic clade, indicating that they can be considered 'recent' paralogs in birds, and 2) The Casp3 orthogroups are separated by Casp6 and Casp7, which suggests an issue with current nomenclature (see hypothesis 3, below).
 
-**Note**: For this example the 'orphaned' sequences (i.e., clusters with only 1 or 2 records) in group_0_15, group_0_16, and group_0_13_1 were included. We'll see later that more difficult cases can leave many orphans, so it can be helpful to limit the minimum size of the clusters analyzed with the `group_by_cluster --min_group_size` flag.
+**Note**: For this example the 'orphaned' sequences (i.e., clusters with only 1 or 2 records) in group_0_15, group_0_16, and group_0_13_1 were included. We'll see later that more difficult cases can leave many orphans, so it is often helpful to set a minimum cluster size with the `group_by_cluster --min_group_size` flag.
 
-To get a better sense of how recent the Casp8 split is, we can look at the taxonomic coverage of the orthogroups (groups 0_6, 0_15, and 0_16 form a clade, so are being combined):
+##### Hypothesis 3) The genes have been incorrectly annotated in RefSeq
+Clearly, there are two distinct orthogroups in birds that have been annotated as Casp8. This may not not technically be a case of misannotation, however, because the gene duplication leading to these two orthogroups may be restricted to _Archelosauria_ (indeed, we'll see this is the case in the next section). It's confusing to not differentiate them, but not necessarily incorrect. The two Casp3 orthogroups, on the other hand, are absolutely an annotation error. Both Casp7 and Casp6 share more recent common ancestors with the group_0_0_0 Casp3 than with the group_0_10/11 Casp3. 
 
-```text
-$: group_by_cluster bird/final_clusters.txt refseq_casps.gb seqs --group group_0_6 group_0_15 group_0_16 --strip_taxa | seqbuddy --taxonomic_breakdown 10
-```
-
-```text
-Eukaryota    46
- |Metazoa    46
- | |Chordata    46
- | | |Craniata    46
- | | | |Vertebrata    46
- | | | | |Euteleostomi    46
- | | | | | |Archelosauria    46
- | | | | | | |Testudines    2
- | | | | | | | |Cryptodira    2
- | | | | | | | | |Durocryptodira    1
- | | | | | | | | |Trionychia    1
- | | | | | | |Archosauria    44
- | | | | | | | |Dinosauria    42
- | | | | | | | | |Saurischia    42
- | | | | | | | |Crocodylia    2
- | | | | | | | | |Alligatoridae    2
-```
-
-```text
-$: group_by_cluster bird/final_clusters.txt refseq_casps.gb seqs --group group_0_7 | seqbuddy --taxonomic_breakdown 10
-```
-
-```text
-Eukaryota    38
- |Metazoa    38
- | |Chordata    38
- | | |Craniata    38
- | | | |Vertebrata    38
- | | | | |Euteleostomi    38
- | | | | | |Archelosauria    38
- | | | | | | |Testudines    1
- | | | | | | | |Cryptodira    1
- | | | | | | | | |Durocryptodira    1
- | | | | | | |Archosauria    37
- | | | | | | | |Dinosauria    36
- | | | | | | | | |Saurischia    36
- | | | | | | | |Crocodylia    1
- | | | | | | | | |Alligatoridae    1
-```
-
-The Casp8s are showing up across the entire taxonomic range included in the bird group, which includes turtles and crocodiles, so we can safely infer that the gene duplication is not really _that_ recent; dating back at least 250 million years. That said, they are still more closely related to each other than to any other caspase. We can't really say much more without more information from taxa outside of the _Archelosauria_.
-
-
-##### Hypothesis 3) The genes have been annotated incorrectly in RefSeq
-As we will see a bit later, the Casp8 example is not technically a case of misannotation, because both genes _are_ orthologs of mammalian Casp8. It's confusing, but not necessarily incorrect. The two Casp3 orthogroups on the other hand are absolutely an annotation error. Both Casp7 and Casp6 share more recent common ancestors with the group_0_0_0 Casp3 than with the group_0_10/11 'Casp3'. 
-
-Consensus sequence phylogenies are not very common at present, so let's quickly alleviate any misgivings you may have about using them here. Make a tree from all the sequences in the Casp3, 6, 7 neighborhood, using one of the Casp14 clusters as an outgroup: 
+Let's first alleviate any misgivings you may have about using consensus sequence phylogenies, which are not commonly used at present. Make a tree from all the sequences in the Casp3, 6, 7 neighborhood, using one of the Casp14 clusters as an outgroup: 
 
  ```text
 $: group_by_cluster bird/final_clusters.txt bird_casps.fa seqs --group group_0_0_0 group_0_1 group_0_3 group_0_10 group_0_11 group_0_14 | \
@@ -671,9 +621,9 @@ phylobuddy --generate_tree fasttree -o nexus > bird/casp_3_6_7_14.nex
 
 [<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/casp_3_6_7_14.nex.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/casp_3_6_7_14.nex.png) 
 
-The result is the same (trust in the consensus!). So what might have caused such an egregious oversight in the **reference** database!? Okay, I'll start by toning down the rhetoric a bit, the folks at NCBI are doing a great job. The 'issue' is that we're sequencing genomes at breakneck speed and there's a ton of evolution to sift through (not a bad problem to have, in my opinion). There isn't enough person-power at any one institution to tease apart all of the intricacies of every gene family, which is why it's now up to the community to perform their own analyses on their pet proteins. But I digress — let's get back to Casp3.
+The branching pattern among orthogroups is the same (trust in the consensus!). So what might have caused such an egregious oversight in RefSeq? The 'problem' is that we're sequencing genomes at breakneck speed and there's a ton of evolution to sift through (not actually a bad problem to have, in my opinion). There isn't enough person-power at any one institution to tease apart all of the intricacies of every gene family, which is why it's now up to us in the community to perform detailed analyses on our pet proteins. But I digress — let's get back to what's up with Casp3.
 
-The reason for this misnaming is simple: The group_0_10/11 Casp3s do not exist in mammals and are equally related to all of the caspases in group_0_1, group_0_0_0, and group_0_3. An early bird genome was sequenced and gene models were predicted, then those models were BLASTed against reference organisms without an ortholog for group_0_10/11. The top hit just happened to be Casp3, so it was named Casp3 even though it was only a marginally better hit than that for Casp6 and Casp7. The name was cemented in at this point, however, so the next time a group_0_10/11 sequence was identified, of course its top hit was the faux-Casp3 from the first bird genome. And thus a mis-annotation propagates. I assure you, RefSeq is riddled with cases like this.
+The reason for this misnaming is simple: When the first bird genome was sequenced, its predicted gene models were BLASTed against reference organisms. The group_0_10/11 orthogroup did not exist in those references, but it was still _homologous_ to caspases. From our analysis here, we know that it is equally related to the orthogroups represented by group_0_1 (Casp6), group_0_0_0 (Casp3), and group_0_3 (Casp7), but at the time, the top hit just happened to be Casp3. Therefore, it was named Casp3, even though it would have been only a marginally better hit than that for Casp6 or Casp7. The name was cemented in at this point, however, so the next time a group_0_10/11 sequence was identified, of course its top hit was the faux-Casp3 from the first bird genome. I assure you, RefSeq is riddled with cases of misannotation like this.
 
 ### Step 9: Piecing together deeper evolutionary puzzles in caspases
 The bird caspases are a very easy group to work with because the orthogroups are so cleanly separated from one another. The mammals are only slightly more difficult.
