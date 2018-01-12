@@ -626,7 +626,7 @@ The branching pattern among orthogroups is the same (trust in the consensus!). S
 The reason for this misnaming is simple: When the first bird genome was sequenced, its predicted gene models were BLASTed against reference organisms. The group_0_10/11 orthogroup did not exist in those references, but it was still _homologous_ to caspases. From our analysis here, we know that it is equally related to the orthogroups represented by group_0_1 (Casp6), group_0_0_0 (Casp3), and group_0_3 (Casp7), but at the time, the top hit just happened to be Casp3. Therefore, it was named Casp3, even though it would have been only a marginally better hit than that for Casp6 or Casp7. The name was cemented in at this point, however, so the next time a group_0_10/11 sequence was identified, of course its top hit was the faux-Casp3 from the first bird genome. I assure you, RefSeq is riddled with cases of misannotation like this.
 
 ### Step 9: Piecing together deeper evolutionary puzzles in caspases
-The bird caspases are a very easy group to work with because the orthogroups are so cleanly separated from one another. The mammals are only slightly more difficult.
+The bird caspases are a very easy group to work with because the orthogroups are so cleanly separated from one another. The mammals are only slightly more complicated.
 
 ```text
 $: homolog_tree_builder mammal/final_clusters.txt > mammal/mammal_casps.nex
@@ -644,10 +644,10 @@ phylobuddy --generate_tree raxml -o nexus > mammal/mammal_consensus.nex
 
 [<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mammal_consensus.nex.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mammal_consensus.nex.png)
 
-As mentioned earlier, including the small clusters of orphaned sequences can clutter the tree. Further examples below will be trimmed, but this mammal tree nicely illustrates that the method is working, because all of the orphaned sequences have been pre-annotated in RefSeq and they all group closely with their larger consensus orthogroups (you can confirm this with group_by_cluster). Interestingly, this tree also supplies new information pertaining to the Casp8 orthogroups we observed in the bird analysis. Notice group_0_43; it contains a single orphaned record that has been annotated as Casp18. Have a quick look at its GenBank record:
+As mentioned earlier, including small clusters with orphaned sequences can clutter the tree, but keeping them in this mammal tree nicely illustrates that the method is working; all of the orphaned sequences have been pre-annotated in RefSeq and they all group closely with their larger consensus orthogroups (you can confirm this with `$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa`). For reference, the size of each orthogroup is indicated in parentheses beside each gene name. Interestingly, this tree also supplies new information pertaining to the Casp8 orthogroups we observed in the bird analysis. Notice group_0_43; it contains a single orphaned record that has been annotated as Casp18. Have a quick look at its GenBank record:
 
 ```text
-$: seqbuddy refseq_casps.gb --pull_records 'NP_001107832.1'
+$: seqbuddy refseq_casps.gb --pull_records 'NP_00110783'
 ```
 
 ```text
@@ -684,7 +684,7 @@ ORIGIN
 //
 ``` 
 
-In the publication referenced in the GenBank record, Eckhart _et. al._ explain that "_...caspase-18 originated, presumably by duplication of caspase-8 or -10, after the split of the amphibian lineage from amniotes, was further conserved in birds and [monotreme] as well as [marsupial] mammals, but was deleted in a common ancestor of all placental (eutherian) mammals._" 
+In the publication referenced in the GenBank record, Eckhart _et. al._ explains that "_...caspase-18 originated, presumably by duplication of caspase-8 or -10, after the split of the amphibian lineage from amniotes, was further conserved in birds and [monotreme] as well as [marsupial] mammals, but was deleted in a common ancestor of all placental (eutherian) mammals._" 
 
 They classify the chicken 'initiator caspase' as Casp18, which is part of bird_0_6 (Casp8), so let's see if we can support their claim and classify all of the sequences in bird_0_6 as caspase-18. To do so, create a tree from all of the orthogroups in the evolutionary neighborhood of Casp-18 from both birds and mammals: Casps-8, -10, and CFLAR, with Casp-2 as an outgroup.
 
@@ -702,13 +702,10 @@ $: alignbuddy Casp18.fa --generate_alignment clustalo | phylobuddy --generate_tr
 
 The _Monodelphis domestica_ Casp18 sequence (red arrow) sits neatly before the split between alligator/turtle Casp8 sequences (blue labels) and the Casp8 sequences represented by bird_0_6. The other two Casp8 orthogroups, mamm_0_6 and bird_0_7, form a sister clade, so I would feel very confident renaming all sequences in bird_0_6 to Casp18. Eckhart carefully assessed genomic synteny information to piece together their evolutionary story regarding Casp8/18, but we are able to arrive at the same conclusions using a much less manually intensive sequence similarity based clustering approach. Furthermore, our high coverage of placental mammals indicates that Eckhart was correct to assert that the gene was lost from the last eutherian common ancestor. 
 
-A [dedicated wiki page](Orphans) digs further into how orphaned sequences can be utilized, but from here on we will focus on genes contained in larger, more highly conserved, orthogroups. Use the `--min_group_size` flag to strip out small clusters: 
+A [dedicated wiki page](Orphans) digs further into how orphaned sequences can be utilized, but from here on we will focus on genes contained in larger, more highly conserved, orthogroups. Use the `--min_size` flag to strip out small clusters: 
 
 ```text
-$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa cons --min_group_size 5 | \
-```
-
-```text
+$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa cons --min_size 5 | \
 seqbuddy --rename_ids "group" "mamm" | \
 alignbuddy --generate_alignment clustalo | \
 phylobuddy --generate_tree raxml -o nexus > mammal/mammal_consensus_min5.nex
@@ -716,96 +713,30 @@ phylobuddy --generate_tree raxml -o nexus > mammal/mammal_consensus_min5.nex
 
 [<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mammal_consensus_min5.nex.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mammal_consensus_min5.nex.png)
 
-To start, let's figure out what's happening with Casp2, Casp6, and Casp16, because each of them have two closely related orthogroups (using Casp12 as outgroup).
+##### Caspase-2 and CFLAR
+
+The naming of genes in the Casp2 and CFLAF orthogroups are very consistent, but both have one large cluster and then a second smaller cluster. Let's have a look at all of these sequences to see if we can identify the cause of the splits (using Casp12 as an outgroup):
 
 ```text
-$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa seqs --group group_0_12 group_0_15 group_0_13 | alignbuddy --generate_alignment clustalo | pb --generate_tree fasttree -o nexus > mamm_casp2.nex
-$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa seqs --group group_0_6 group_0_26 group_0_13 | alignbuddy --generate_alignment clustalo | pb --generate_tree fasttree -o nexus > mamm_casp6.nex
-$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa seqs --group group_0_10 group_0_14 group_0_13 | alignbuddy --generate_alignment clustalo | pb --generate_tree fasttree -o nexus > mamm_casp16.nex
+$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa seqs --group group_0_11 group_0_12 group_0_13 group_0_14 group_0_15 | alignbuddy --generate_alignment clustalo | pb --generate_tree fasttree -o nexus > mammal/mamm_casps2_12_cflar.nex
 ```
 
-##### Caspase-2
+[<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casps2_12_cflar.nex.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casps2_12_cflar.nex.png)
 
-[<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casp2.nex.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casp2.nex.png)
+Nothing looks amiss from the tree. Both groups _are_ phylogenetically separated, but they both form continuous clades, which means we probably would prefer them to be a single orthogroup. We need to look closer at the sequences themselves to see what's going on.
 
-There is almost clear separation between the two clusters, with the exception of Sara-XP_0127881115. The taxonomic spread of the two clusters 
+```text
+$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa seqs --group group_0_11 group_0_12 | alignbuddy --generate_alignment clustalo -o phylipr
+```
 
-##### Caspase-6
-
-[<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casp6.nex.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casp6.nex.png)
-
-
+ToDo: get orthogroup_polisher.py written, and include it here.
 
 ##### Caspase-16
 
-[<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casp16.nex.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casp16.nex.png)
+[<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casps14.nex.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casps14.nex.png)
 
+Group_0_17 looks to be a different splice variant than group_0_10, so even though the tree shows complete mixing of the sequences in a single clade, these groups shouldn't be merged. Probably want to recommend that the short sequences be checked again, so see what's going on at the assembly level.
 
-An interesting pattern is obvious if you look at the list of records for group_0_10 and group_0_14:
-
-```text
-$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa --group group_0_10 group_0_14
-```
-
-```text
-group_0_10
-Bbub-XP_006072409.1  PREDICTED: caspase-14 [Bubalus bubalis]
-Bmut-XP_005886849.1  PREDICTED: uncharacterized protein LOC102268844 [Bos mutus]
-Casi-XP_006874042.1  PREDICTED: caspase-14 [Chrysochloris asiatica]
-Ccri-XP_004691854.1  PREDICTED: uncharacterized protein LOC101637327 [Condylura cristata]
-Cfer-XP_006179761.2  PREDICTED: caspase-14 [Camelus ferus]
-Cjac-XP_009007271.1  PREDICTED: uncharacterized protein LOC100403233 [Callithrix jacchus]
-Clup-XP_022275873.1  putative caspase-16 [Canis lupus familiaris]
-Csyr-XP_008062113.2  caspase-14 [Carlito syrichta]
-Eedw-XP_006897552.1  PREDICTED: caspase-14 [Elephantulus edwardii]
-Efus-XP_008159781.1  PREDICTED: putative caspase-16 [Eptesicus fuscus]
-Etel-XP_004706242.1  PREDICTED: caspase-14-like [Echinops telfairi]
-Fdam-XP_010601911.1  PREDICTED: caspase-14 [Fukomys damarensis]
-Ggor-XP_004057200.1  PREDICTED: caspase-14-like [Gorilla gorilla gorilla]
-Gvar-XP_008564539.1  PREDICTED: putative caspase-16 [Galeopterus variegatus]
-Jjac-XP_012802840.1  PREDICTED: uncharacterized protein LOC101612529 [Jaculus jaculus]
-Lafr-XP_003417800.2  PREDICTED: putative caspase-16 [Loxodonta africana]
-Mbra-XP_005873055.2  PREDICTED: caspase-14 [Myotis brandtii]
-Mfas-XP_005591104.1  PREDICTED: caspase-14 [Macaca fascicularis]
-Mmul-XP_014980933.1  PREDICTED: caspase-14-like [Macaca mulatta]
-Mmur-XP_012599027.1  uncharacterized protein LOC105859632 [Microcebus murinus]
-Mnat-XP_016066864.1  PREDICTED: caspase-14-like [Miniopterus natalensis]
-Mung-XP_021488057.1  caspase-14-like [Meriones unguiculatus]
-Ngal-XP_008844961.2  PREDICTED: uncharacterized protein LOC103744890 [Nannospalax galili]
-Ogar-XP_003790870.1  PREDICTED: caspase-14-like [Otolemur garnettii]
-Opri-XP_012782899.1  PREDICTED: caspase-14-like [Ochotona princeps]
-Panu-XP_021787375.1  uncharacterized protein LOC101020562 [Papio anubis]
-Pcoq-XP_012503077.1  PREDICTED: putative caspase-16 [Propithecus coquereli]
-Phod-XP_005960517.1  PREDICTED: caspase-14 [Pantholops hodgsonii]
-Ppan-XP_008966299.1  PREDICTED: putative caspase-16 [Pan paniscus]
-Ppar-XP_019323936.1  PREDICTED: caspase-14-like [Panthera pardus]
-Ptig-XP_007073446.2  PREDICTED: caspase-14 [Panthera tigris altaica]
-Pvam-XP_011374930.1  PREDICTED: putative caspase-16 [Pteropus vampyrus]
-Sara-XP_004604439.1  PREDICTED: caspase-8-like [Sorex araneus]
-Shar-XP_012398583.1  PREDICTED: putative caspase-16 [Sarcophilus harrisii]
-Sscr-XP_013851189.1  uncharacterized protein LOC100627836 [Sus scrofa]
-Umar-XP_008695335.1  PREDICTED: uncharacterized protein LOC103668807 [Ursus maritimus]
-Vpac-XP_006204372.2  PREDICTED: caspase-14 [Vicugna pacos]
-
-group_0_14
-Amel-XP_011230217.1  PREDICTED: putative caspase-16 [Ailuropoda melanoleuca]
-Cang-XP_011805597.1  PREDICTED: putative caspase-16 [Colobus angolensis palliatus]
-Caty-XP_011885613.1  PREDICTED: putative caspase-16 [Cercocebus atys]
-Cbac-XP_010948134.1  PREDICTED: putative caspase-16 [Camelus bactrianus]
-Cdro-XP_010990862.1  PREDICTED: putative caspase-16 [Camelus dromedarius]
-Chir-XP_017895628.1  PREDICTED: putative caspase-16 [Capra hircus]
-Csab-XP_007981660.1  PREDICTED: putative caspase-16 [Chlorocebus sabaeus]
-Csim-XP_014648995.1  PREDICTED: putative caspase-16 [Ceratotherium simum simum]
-Eprz-XP_008519353.1  PREDICTED: putative caspase-16 [Equus przewalskii]
-Itri-XP_021590567.1  putative caspase-16 [Ictidomys tridecemlineatus]
-Mleu-XP_011837988.1  PREDICTED: putative caspase-16 [Mandrillus leucophaeus]
-Oafe-XP_007937751.1  PREDICTED: putative caspase-16 [Orycteropus afer afer]
-Pabe-XP_003778600.1  PREDICTED: putative caspase-16 [Pongo abelii]
-Rrox-XP_010374365.1  PREDICTED: putative caspase-16 [Rhinopithecus roxellana]
-Tman-XP_012410138.1  PREDICTED: putative caspase-16 [Trichechus manatus latirostris]
-```
-
-Notice that all of the sequences in group_0_14 have been annotated as caspase-16, while this is the case for only a single gene in group_0_10. This is quite the coincidence! 
 
 __Still working on this  tutorial__
 
