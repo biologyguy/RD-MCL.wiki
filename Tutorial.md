@@ -15,8 +15,8 @@ A quick note up front: RD-MCL is computationally intensive – Some of the examp
 - [Step 5](#step-5-run-rd-mcl): Run RD-MCL
 - [Step 6](#step-6-first-look-at-rd-mcl-results): First look at RD-MCL results
 - [Step 7](#step-7-visualize-rd-mcl-results): Visualize RD-MCL results
-- [Step 8](#step-8-piecing-together-evolutionary-puzzles-in-bird-caspases): Assign orthogroup names
-- [Step 9](#step-9-piecing-together-deeper-evolutionary-puzzles-in-caspases): Assign the sequences not included in RD-MCL to the correct orthogroups
+- [Step 8](#step-8-piecing-together-evolutionary-puzzles-in-bird-caspases): Assessing the bird caspases
+- [Step 9](#step-9-piecing-together-deeper-evolutionary-puzzles-in-caspases): Assigning sequences to orthogroups
 
 ### Setup
 Before we get started, you will need to ensure that:
@@ -644,7 +644,7 @@ phylobuddy --generate_tree raxml -o nexus > mammal/mammal_consensus.nex
 
 [<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mammal_consensus.nex.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mammal_consensus.nex.png)
 
-As mentioned earlier, including the small clusters of orphaned sequences can clutter the tree. Further examples below will be trimmed, but this mammal tree is nicely illustrating that the method works. All of the orphaned sequences have been pre-annotated in RefSeq and they are all grouping nicely with the larger consensus orthogroups as expected (you can confirm this with group_by_cluster). Interestingly, this tree also informs us about some of the Casp8 orthogroups we observed in the bird analysis. Notice group_0_43; it contains a single orphaned record that has been annotated as Casp18. Have a look at its GenBank record:
+As mentioned earlier, including the small clusters of orphaned sequences can clutter the tree. Further examples below will be trimmed, but this mammal tree nicely illustrates that the method is working, because all of the orphaned sequences have been pre-annotated in RefSeq and they all group closely with their larger consensus orthogroups (you can confirm this with group_by_cluster). Interestingly, this tree also supplies new information pertaining to the Casp8 orthogroups we observed in the bird analysis. Notice group_0_43; it contains a single orphaned record that has been annotated as Casp18. Have a quick look at its GenBank record:
 
 ```text
 $: seqbuddy refseq_casps.gb --pull_records 'NP_001107832.1'
@@ -686,19 +686,23 @@ ORIGIN
 
 In the publication referenced in the GenBank record, Eckhart _et. al._ explain that "_...caspase-18 originated, presumably by duplication of caspase-8 or -10, after the split of the amphibian lineage from amniotes, was further conserved in birds and [monotreme] as well as [marsupial] mammals, but was deleted in a common ancestor of all placental (eutherian) mammals._" 
 
-They classify the chicken 'initiator caspase' as Casp18, which is part of group_0_6 (Casp8) in our bird clusters, so let's see if we can support their claim and classify the sequences in bird group_0_6 as caspase-18. To do so, we can create a tree from all of the orthogroups in the evolutionary neighborhood of Casp-18 from both birds and mammals; Casps-8, -10, -7, and CFLAR.
+They classify the chicken 'initiator caspase' as Casp18, which is part of bird_0_6 (Casp8), so let's see if we can support their claim and classify all of the sequences in bird_0_6 as caspase-18. To do so, create a tree from all of the orthogroups in the evolutionary neighborhood of Casp-18 from both birds and mammals: Casps-8, -10, and CFLAR, with Casp-2 as an outgroup.
 
 ```text
-$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa seqs --group group_0_11 group_0_5 group_0_8 group_0_4 group_0_35 > Casp18.fa
-$: group_by_cluster bird/final_clusters.txt bird_casps.fa seqs --group group_0_3 group_0_7 group_0_4 group_0_5 group_0_2 >> Casp18.fa
+$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa seqs --group group_0_6 group_0_8 group_0_11 group_0_13 group_0_15 group_0_43 | \
+seqbuddy --rename_ids group mamm > Casp18.fa
+
+$: group_by_cluster bird/final_clusters.txt bird_casps.fa seqs --group group_0_2 group_0_4 group_0_5 group_0_6 group_0_7 group_0_15 group_0_16 | \
+seqbuddy --rename_ids group bird >> Casp18.fa
+
 $: alignbuddy Casp18.fa --generate_alignment clustalo | phylobuddy --generate_tree fasttree -o nexus > Casp18.nex
 ```
 
 [<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/Casp18.nex.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/Casp18.nex.png)
 
-Indeed, the _Monodelphis domestica_ sequence fits neatly with the alligator/turtle sequences from bird group_0_3. Furthermore, our tree suggests that the duplication was likely of Casp8 instead of Casp10 and, given our high coverage of placental mammals, they are probably correct to assert that the gene was lost from the last eutherian common ancestor. Eckhart used genomic synteny information to piece together their evolutionary story regarding Casp8/18, but we are able to arrive at the same conclusions using sequence similarity based clustering.
+The _Monodelphis domestica_ Casp18 sequence (red arrow) sits neatly before the split between alligator/turtle Casp8 sequences (blue labels) and the Casp8 sequences represented by bird_0_6. The other two Casp8 orthogroups, mamm_0_6 and bird_0_7, form a sister clade, so I would feel very confident renaming all sequences in bird_0_6 to Casp18. Eckhart carefully assessed genomic synteny information to piece together their evolutionary story regarding Casp8/18, but we are able to arrive at the same conclusions using a much less manually intensive sequence similarity based clustering approach. Furthermore, our high coverage of placental mammals indicates that Eckhart was correct to assert that the gene was lost from the last eutherian common ancestor. 
 
-A greater exploration of how orphaned sequences can be utilized can be found on a [dedicated wiki page](Orphans). From here on, however, we will be focusing on the genes contained in the larger more highly conserved orthogroups.  
+A [dedicated wiki page](Orphans) digs further into how orphaned sequences can be utilized, but from here on we will focus on genes contained in larger, more highly conserved, orthogroups. Use the `--min_group_size` flag to strip out small clusters: 
 
 ```text
 $: group_by_cluster mammal/final_clusters.txt mammal_casps.fa cons --min_group_size 5 | \
@@ -814,8 +818,8 @@ Papers using the paralogs of chicken Casp3 and Casp8 that have been annotated as
 
 
 
-### Step 8: Assign orthogroup names
-The [group_by_cluster](group_by_cluster) program has four different 'modes', `list`, `sequences`, `alignments`, and `consensus`. 
+### Step 10: Fish orthogroups
+
 
 ### Step 9: Assign the sequences not included in RD-MCL to the correct orthogroups
 
