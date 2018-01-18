@@ -718,18 +718,54 @@ phylobuddy --generate_tree raxml -o nexus > mammal/mammal_consensus_min5.nex
 The naming of genes in the Casp2 and CFLAF orthogroups are very consistent, but both have one large cluster and then a second smaller cluster. Let's have a look at all of these sequences to see if we can identify the cause of the splits (using Casp12 as an outgroup):
 
 ```text
-$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa seqs --group group_0_11 group_0_12 group_0_13 group_0_14 group_0_15 | alignbuddy --generate_alignment clustalo | pb --generate_tree fasttree -o nexus > mammal/mamm_casps2_12_cflar.nex
+$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa seqs --group group_0_11 group_0_12 group_0_13 group_0_14 group_0_15 | \
+alignbuddy --generate_alignment clustalo | \
+phylobuddy --generate_tree fasttree -o nexus > mammal/mamm_casps2_12_cflar.nex
 ```
 
 [<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casps2_12_cflar.nex.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casps2_12_cflar.nex.png)
 
-Nothing looks amiss from the tree. Both groups _are_ phylogenetically separated, but they both form continuous clades, which means we probably would prefer them to be a single orthogroup. We need to look closer at the sequences themselves to see what's going on.
+Nothing looks amiss from the tree. Both groups _are_ phylogenetically separated, but they both form continuous clades, which means we probably would prefer them to be a single orthogroup. We can test if this is actually appropriate with the [merge_orthogroups](merge_orthogroups) tool (looking at CFLAR first). 
 
 ```text
-$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa seqs --group group_0_11 group_0_12 | alignbuddy --generate_alignment clustalo -o phylipr
+$: merge_orthogroups mammal group_0_15
 ```
 
-ToDo: get orthogroup_polisher.py written, and include it here.
+[<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/merge_group_0_15.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/merge_group_0_15.png)
+
+The best cluster that group_0_15 could be merged with has been identified as group_0_13, as we expected, and it's all green.
+ We can go ahead and merge it by re-running `merge_orthogroups` with the `--merge` flag.
+ 
+```text
+$: merge_orthogroups mammal group_0_15 --merge group_0_13
+```
+
+You will be prompted to confirm the merge, following which the final_clusters.txt file will be updated.
+
+```text
+BEFORE MERGE:
+group_0_13  63.7586 Anan-XP_021523112.1 Bmut-XP_005909895.2 Btau-NP_001012281.1 Cang-XP_011805399.1 Casi-XP_006862049.1
+Ccri-XP_004674885.2 Chir-NP_001272571.1 Csyr-XP_021574597.1 Dord-XP_012867414.1 Eedw-XP_006889143.1 Efus-XP_008144686.1
+Etel-XP_004701801.1 Hsap-NP_003870.4    Lwed-XP_006745969.1 Mput-XP_004764213.1 Nsch-XP_021559060.1 Oafe-XP_007933391.1
+Opri-XP_012781194.1 Pabe-NP_001125140.1 Phod-XP_005980242.1 Sara-XP_004601467.1 Sscr-NP_001001628.1 Tman-XP_004378275.2
+
+group_0_15	14.1775	Jjac-XP_004653783.2	Mcar-XP_021016969.1	Mmus-NP_997536.1	Moch-XP_013208909.1	Mpah-XP_021054181.1	
+Mung-XP_021507853.1	Rnor-NP_001029036.1
+
+AFTER MERGE:
+group_0_13  85.551  Anan-XP_021523112.1 Bmut-XP_005909895.2 Btau-NP_001012281.1 Cang-XP_011805399.1 Casi-XP_006862049.1
+Ccri-XP_004674885.2 Chir-NP_001272571.1 Csyr-XP_021574597.1 Dord-XP_012867414.1 Eedw-XP_006889143.1 Efus-XP_008144686.1
+Etel-XP_004701801.1 Hsap-NP_003870.4    Jjac-XP_004653783.2 Lwed-XP_006745969.1 Mcar-XP_021016969.1 Mmus-NP_997536.1
+Moch-XP_013208909.1 Mpah-XP_021054181.1 Mput-XP_004764213.1 Mung-XP_021507853.1 Nsch-XP_021559060.1 Oafe-XP_007933391.1
+Opri-XP_012781194.1 Pabe-NP_001125140.1 Phod-XP_005980242.1 Rnor-NP_001029036.1 Sara-XP_004601467.1 Sscr-NP_001001628.1
+Tman-XP_004378275.2
+```
+
+Similarly, group_0_14_0 can be merged into the larger Casp2 group_0_11
+
+```text
+$: merge_orthogroups mammal group_0_14_0 --merge group_0_11
+```
 
 ##### Caspase-16
 
