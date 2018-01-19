@@ -122,7 +122,7 @@ $: mv /path/to/Downloads/<name of your file> ./casc_blast.csv
 Pull out the uniq accession numbers from the hit table using the following UNIX commands and regular expression:
 
 ```text
-$: cut -f2 -d "," casc_blast.csv | \
+$: cut -f2 -d ',' casc_blast.csv | \
 awk 'match($0,/[NX]P_[0-9]+(.[0-9]+)?/) {print substr($0,RSTART,RLENGTH)}' | \
 sort | uniq > casc_blast_accns.txt
 ```
@@ -733,20 +733,20 @@ $: group_by_cluster mammal/final_clusters.txt mammal_casps.fa seqs -g group_0_14
 alignbuddy -generate_alignment clustalo
 ```
 
-[<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casp2_align.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casp2_align.png)
+[<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casp2_align.png"  /></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casp2_align.png)
 
 
-All of the sequences in group_0_14_0 are missing a large chunk off of their N-terminal end. The taxonomic distribution of the group  does not suggest an obvious evolutionary explanation (i.e., they are scattered throughout the distribution of group_0_11), so my guess is an issue with genome assembly/annotation. As an example, there is a large assembly gap following the annotated _Leptonychotes weddellii_ Casp2 gene:
+All of the sequences in group_0_14_0 are missing a large chunk off of their C-terminal end. The taxonomic distribution of the group  does not suggest an obvious evolutionary explanation (i.e., they are scattered throughout the distribution of group_0_11), so my guess is an issue with genome assembly/annotation. As an example, there is a large assembly gap following the annotated _Leptonychotes weddellii_ Casp2 gene:
 
-[<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/assembly_gap.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/assembly_gap.png)
+[<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/assembly_gap.png" /></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/assembly_gap.png)
 
 Given this obvious issue, I would personally leave these clusters separated, or even go so far as to remove the group_0_14_0 sequences completely from the dataset; if we suspect that the issue is technical and not real biology, there is little reason to pollute our carefully curated orthogroups with extra noise.
 
 The CFLAR clusters do not show the same problem:
 
-[<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_cflar_align.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_cflar_align.png)
+[<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_cflar_align.png" /></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_cflar_align.png)
 
-Nothing really looks amiss, except maybe the long N-terminal end of Jjac-XP_004653783.2. It's probably safe to merge group_0_13 and group_0_15 into a single orthogroup, but we can further test if it's appropriate using the [merge_orthogroups](merge_orthogroups) tool. 
+Nothing really looks amiss, except maybe the long C-terminal end of Jjac-XP_004653783.2. It's probably safe to merge group_0_13 and group_0_15 into a single orthogroup, but we can further test if it's appropriate using the [merge_orthogroups](merge_orthogroups) tool. 
 
 ```text
 $: merge_orthogroups mammal group_0_15
@@ -770,8 +770,8 @@ Ccri-XP_004674885.2 Chir-NP_001272571.1 Csyr-XP_021574597.1 Dord-XP_012867414.1 
 Etel-XP_004701801.1 Hsap-NP_003870.4    Lwed-XP_006745969.1 Mput-XP_004764213.1 Nsch-XP_021559060.1 Oafe-XP_007933391.1
 Opri-XP_012781194.1 Pabe-NP_001125140.1 Phod-XP_005980242.1 Sara-XP_004601467.1 Sscr-NP_001001628.1 Tman-XP_004378275.2
 
-group_0_15	14.1775	Jjac-XP_004653783.2	Mcar-XP_021016969.1	Mmus-NP_997536.1	Moch-XP_013208909.1	Mpah-XP_021054181.1	
-Mung-XP_021507853.1	Rnor-NP_001029036.1
+group_0_15  14.1775 Jjac-XP_004653783.2 Mcar-XP_021016969.1 Mmus-NP_997536.1    Moch-XP_013208909.1 Mpah-XP_021054181.1
+Mung-XP_021507853.1 Rnor-NP_001029036.1
 
 AFTER MERGE:
 group_0_13  85.551  Anan-XP_021523112.1 Bmut-XP_005909895.2 Btau-NP_001012281.1 Cang-XP_011805399.1 Casi-XP_006862049.1
@@ -783,6 +783,25 @@ Tman-XP_004378275.2
 ```
 
 ### Step 11: Placing new sequences 
+To check a new sequence that wasn't included in the original RD-MCL run, use the [place_sequences](place_sequences) program.
+
+Example sequence: `Ggar_casc.fa`
+
+```text
+>Ggar-xyz123foo Casc containing sequence from spotted garbargal of gar [Garbargal garususus]
+MQTNSVHEVFEQDHITWQNRLRESKGTLADGSKNLLQSLPILGTDIRQIDALMLELMVRN
+VEVQFKQQTSEADIFALSSCIFLAKGENPYVYSYDDKEKLQVVWKLLVGKNMKQLVGKYR
+AGSEACPGLKDQVVIAQADIVDSAVSSANTAKVKKQPLYALKCGIARQLKPENVRGFLGK
+RSNVLGSWWLSMANEFLHRVPMAVPFAEVLLVWARCAAHRNNNISHDTHAICITRMCKFP
+LILLRLLFFNTDLK
+```
+
+```text
+$ place_sequence Ggar_casc.fa bird
+```
+
+Output:
+
 
 
 
