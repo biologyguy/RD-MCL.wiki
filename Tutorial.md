@@ -222,7 +222,7 @@ Eukaryota    2899
 
 The first thing that should be jumping out at you is how unbalanced the taxonomic distribution is. There is currently a strong bias in our public databases towards vertebrates and, to a lesser extent, insects, so don't be fooled into thinking there is a dearth of caspases throughout broad swaths of the _Metazoa_; in reality, we just haven't sequenced them yet. 
 
-RD-MCL deals reasonably well with imbalances, but the final results will be cleaner and easier to interpret if we start by focusing on some of the clades with high coverage. Let's begin by digging deeper into the distribution within the chordates:
+RD-MCL deals reasonably well with imbalances, but the final results will be much cleaner and easier to interpret if we focus on the clades with high coverage. Let's begin by digging deeper into the distribution within the chordates:
 
 ```text
 $: seqbuddy refseq_casps.gb --keep_taxa Chordata | seqbuddy --taxonomic_breakdown 7
@@ -324,7 +324,7 @@ Running RD-MCL serially is straightforward; at minimum, just call the program an
 $: rdmcl bird_casps.fa
 ```
 
-RD-MCL has a couple dozen optional parameters you can set if you want to modify the run. For a list of those options call `rdmcl --help` or see the [dedicated wiki page](RD-MCL-options).
+RD-MCL has a couple dozen optional parameters you can set if you want to modify the run. For a list of those options call `rdmcl --help` or see the [dedicated wiki page](rdmcl).
 
 If you are following along with your own data, it will probably take a while for the job(s) to finish. If you are following along with the caspase example, you can grab the pre-computed results from [here]() (they will be used in the following steps).
 
@@ -626,7 +626,7 @@ The branching pattern among orthogroups is the same (trust in the consensus!). S
 The reason for this misnaming is simple: When the first bird genome was sequenced, its predicted gene models were BLASTed against reference organisms. The group_0_10/11 orthogroup did not exist in those references, but it was still _homologous_ to caspases. From our analysis here, we know that it is equally related to the orthogroups represented by group_0_1 (Casp6), group_0_0_0 (Casp3), and group_0_3 (Casp7), but at the time, the top hit just happened to be Casp3. Therefore, it was named Casp3, even though it would have been only a marginally better hit than that for Casp6 or Casp7. The name was cemented in at this point, however, so the next time a group_0_10/11 sequence was identified, of course its top hit was the faux-Casp3 from the first bird genome. I assure you, RefSeq is riddled with cases of misannotation like this.
 
 ### Step 9: Piecing together deeper evolutionary puzzles in caspases
-The bird caspases are a very easy group to work with because the orthogroups are so cleanly separated from one another. The mammals are only slightly more complicated.
+The bird caspases are a very easy group to work with because the orthogroups are so cleanly separated from one another. In fact, this tends to be true across most gene families, so I highly recommend including them in your analysis. The mammals also tend to generate rather clean clusters.
 
 ```text
 $: homolog_tree_builder mammal/final_clusters.txt > mammal/mammal_casps.nex
@@ -702,6 +702,7 @@ $: alignbuddy Casp18.fa --generate_alignment clustalo | phylobuddy --generate_tr
 
 The _Monodelphis domestica_ Casp18 sequence (red arrow) sits neatly before the split between alligator/turtle Casp8 sequences (blue labels) and the Casp8 sequences represented by bird_0_6. The other two Casp8 orthogroups, mamm_0_6 and bird_0_7, form a sister clade, so I would feel very confident renaming all sequences in bird_0_6 to Casp18. Eckhart carefully assessed genomic synteny information to piece together their evolutionary story regarding Casp8/18, but we are able to arrive at the same conclusions using a much less manually intensive sequence similarity based clustering approach. Furthermore, our high coverage of placental mammals indicates that Eckhart was correct to assert that the gene was lost from the last eutherian common ancestor. 
 
+### Step 10: Merging clusters semi-manually
 A [dedicated wiki page](Orphans) digs further into how orphaned sequences can be utilized, but from here on we will focus on genes contained in larger, more highly conserved, orthogroups. Use the `--min_size` flag to strip out small clusters: 
 
 ```text
@@ -725,13 +726,33 @@ phylobuddy --generate_tree fasttree -o nexus > mammal/mamm_casps2_12_cflar.nex
 
 [<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casps2_12_cflar.nex.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casps2_12_cflar.nex.png)
 
-Nothing looks amiss from the tree. Both groups _are_ phylogenetically separated, but they both form continuous clades, which means we probably would prefer them to be a single orthogroup. We can test if this is actually appropriate with the [merge_orthogroups](merge_orthogroups) tool (looking at CFLAR first). 
+Hmmm... Okay, the sequences in each cluster all seem to, well, _cluster_ together on the tree. The Casp2s are both most closely related to one another, as are the CFLARs. Once again, we might be tempted to fault RD-MCL for breaking up groups that should otherwise be combined, but have a look at the actual sequence alignment for the two Casp2 groups.
+
+```text
+$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa seqs -g group_0_14_0 group_0_11 | \
+alignbuddy -generate_alignment clustalo
+```
+
+[<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casp2_align.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casp2_align.png)
+
+
+All of the sequences in group_0_14_0 are missing a large chunk off of their N-terminal end. The taxonomic distribution of the group  does not suggest an obvious evolutionary explanation (i.e., they are scattered throughout the distribution of group_0_11), so my guess is an issue with genome assembly/annotation. As an example, there is a large assembly gap following the annotated _Leptonychotes weddellii_ Casp2 gene:
+
+[<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/assembly_gap.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/assembly_gap.png)
+
+Given this obvious issue, I would personally leave these clusters separated, or even go so far as to remove the group_0_14_0 sequences completely from the dataset; if we suspect that the issue is technical and not real biology, there is little reason to pollute our carefully curated orthogroups with extra noise.
+
+The CFLAR clusters do not show the same problem:
+
+[<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_cflar_align.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_cflar_align.png)
+
+Nothing really looks amiss, except maybe the long N-terminal end of Jjac-XP_004653783.2. It's probably safe to merge group_0_13 and group_0_15 into a single orthogroup, but we can further test if it's appropriate using the [merge_orthogroups](merge_orthogroups) tool. 
 
 ```text
 $: merge_orthogroups mammal group_0_15
 ```
 
-[<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/merge_group_0_15.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/merge_group_0_15.png)
+[<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/merge_group_0_15.png"  width=50%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/merge_group_0_15.png)
 
 The best cluster that group_0_15 could be merged with has been identified as group_0_13, as we expected, and it's all green.
  We can go ahead and merge it by re-running `merge_orthogroups` with the `--merge` flag.
@@ -761,17 +782,8 @@ Opri-XP_012781194.1 Pabe-NP_001125140.1 Phod-XP_005980242.1 Rnor-NP_001029036.1 
 Tman-XP_004378275.2
 ```
 
-Similarly, group_0_14_0 can be merged into the larger Casp2 group_0_11
+### Step 11: Placing new sequences 
 
-```text
-$: merge_orthogroups mammal group_0_14_0 --merge group_0_11
-```
-
-##### Caspase-16
-
-[<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casps14.nex.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casps14.nex.png)
-
-Group_0_17 looks to be a different splice variant than group_0_10, so even though the tree shows complete mixing of the sequences in a single clade, these groups shouldn't be merged. Probably want to recommend that the short sequences be checked again, so see what's going on at the assembly level.
 
 
 __Still working on this  tutorial__
