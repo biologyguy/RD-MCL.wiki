@@ -24,7 +24,11 @@ When you are done with RDMCL for the day, you can easily go back to your origina
 #### Quirks on Linux
 If running a Debian/Ubuntu-based linux distribution, ensure `python-dev` is installed:
 
-`$: sudo apt-get update; sudo apt-get install python-dev`
+`$: sudo apt-get install python-dev`
+
+It is also important that you have a C++ compiler installed.
+
+`$: sudo apt-get install build-essential`
 
 #### Quirks on Mac
 If you are relatively new to scientific computing and are working on a Mac, you will probably need to install the OS X
