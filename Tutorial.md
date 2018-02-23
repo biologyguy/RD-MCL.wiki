@@ -783,7 +783,10 @@ Tman-XP_004378275.2
 ```
 
 ### Step 11: Placing new sequences 
-To check a new sequence that wasn't included in the original RD-MCL run, use the [place_sequences](place_sequences) program.
+Now let's say you have a bunch of new putative caspase sequences, isolated from species with insufficient taxonomic coverage to generate high quality orthogroups on their own. 
+
+
+To check a new sequence that wasn't included in the original RD-MCL run, use the [place_sequence](place_sequence) program.
 
 Example sequence: `Ggar_casc.fa`
 
@@ -802,7 +805,33 @@ $ place_sequence Ggar_casc.fa bird
 
 Output:
 
+```text
+Placement of sequence(s) in RD-MCL clusters
 
+R² between clusters: 0.000 - 0.259
+R² within clusters: 0.925 - 1.000
+
+FwdScore between clusters: 9.938 - 236.542
+FwdScore within clusters: 289.924 - 766.872
+
+Testing Ggar-xyz123foo
+Group        Size  R² 95%-CI        Forward 95%-CI
+group_0_1    47    0.5124 - 0.5459  59.71 - 77.03
+group_0_3    45    0.0108 - 0.0156  5.56  - 9.06
+group_0_0_0  56    0.0019 - 0.0073  -0.72 - 4.65
+group_0_7    38    0.0075 - 0.0173  -6.44 - 2.54
+group_0_4    45    0.0096 - 0.0157  -6.46 - 2.43
+group_0_11   7     0.0010 - 0.0069  -6.76 - -3.83
+group_0_6    42    0.0131 - 0.0203  -7.49 - -2.62
+group_0_5    42    0.0157 - 0.0198  -7.68 - -6.42
+group_0_8    33    0.0098 - 0.0200  -8.66 - -6.14
+group_0_12   6     0.0092 - 0.0180  -8.89 - -7.41
+group_0_2    46    0.0192 - 0.0262  -9.21 - -5.59
+group_0_10   19    0.0072 - 0.0135  -9.44 - -5.2
+group_0_9    27    0.0105 - 0.0157  -9.48 - -6.51
+```
+
+This sequence is really divergent . 
 
 
 __Still working on this  tutorial__
