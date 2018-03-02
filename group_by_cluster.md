@@ -3,12 +3,16 @@ Given a set of clusters, it can be nice to compile those clusters into individua
  alignments, consensus sequences, or lists of metadata. All of this can be done with `group_by_cluster`.
 
 ### Generalized usage
-`$: group_by_cluster rdmcl_dir [mode] <args>`
+`$: group_by_cluster rdmcl_dir <args>`
 
 **rdmcl_dir**: Path to the directory with all of the RD-MCL output files.
 
-**mode**: Switch between output types. Valid options are `list`, `seqs`, `sequences`, `aln`, `alignment`, `con`, 
- `consensus` (default=list)
+**args**: All flagged arguments are explained in detail below.
+
+### Arguments
+#### --mode, -m &nbsp;&nbsp; ( _['list', 'seqs', 'sequences', 'aln', 'alignment', 'con', 'consensus']_ )
+
+Switch between output types. The valid options explained a bit more below (default=list)
 
 *list* → Default value. Appends the description line of every sequence to its ID
 
@@ -128,9 +132,6 @@ TILDEVRKAHGYKKHAIDGPAEWMNRIFVPMLMTVFFIISTISLLVGQPVSCVGFDKDDM
 GFAEEYCWTQGIFTNRRAYDMTGSIPYPGVLDTK
 ```
 
-**args**: All flagged arguments are explained in detail below.
-
-### Arguments
 #### --sequence_file, -s &nbsp;&nbsp;( _path_ )
  A file in any [supported format](https://github.com/biologyguy/BuddySuite/wiki/Supported-formats)
  containing sequence records for all sequence IDs present in the cluster_file. Using this flag will
