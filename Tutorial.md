@@ -372,7 +372,19 @@ Running RD-MCL serially is straightforward; at minimum, just call the program an
 $: rdmcl bird_casps.fa
 ```
 
-RD-MCL has a couple dozen optional parameters you can set if you want to modify the run. For a list of those options call `rdmcl --help` or see the [dedicated wiki page](rdmcl).
+RD-MCL has a couple dozen optional parameters you can set if you want to modify the run. For a list of those options call `rdmcl --help` or see the [dedicated wiki page](rdmcl). We'll use some of these parameters to add more informative names to our output directory and final clusters.
+
+```text
+$: rdmcl bird_casps.fa --outdir bird --group_name bird
+
+$: rdmcl mammal_casps.fa --outdir mammal --group_name mamm
+
+$: rdmcl fish_casps.fa --outdir fish --group_name fish
+
+$: rdmcl diptera_casps.fa --outdir diptera --group_name dipt
+
+$: rdmcl hymenoptera_casps.fa --outdir hymenoptera --group_name hyme
+```
 
 If you are following along with your own data, it will probably take a while for the job(s) to finish. If you are following along with the caspase example, you can grab the pre-computed results from [here]() (they will be used in the following steps).
 
@@ -487,35 +499,35 @@ $: cat bird/final_clusters.txt
 ```
 
 ```text
-group_0_0_0	161.6026	Acar-XP_010171751.1	Achl-XP_009067452.1	Achr-XP_011577228.1	Acyg-XP_013035279.1	Afor-XP_009275633.1	Amis-XP_006263939.1	Apla-XP_005030551.1	Asin-XP_006026683.1	Breg-XP_010308818.1	Brhi-XP_010129400.1	Cann-XP_008490097.1	Cbra-XP_008639693.1	Ccan-XP_009563972.1	Ccri-XP_009697353.1	Cjap-XP_015716892.1	Cliv-XP_005500235.1	Cmyd-XP_007054526.1	Cpel-XP_010000752.1	Cpor-XP_019390228.1	Cpug-XP_014800971.1	Cvoc-XP_009890080.1	Egar-XP_009640697.1	Falb-XP_005045177.1	Fche-XP_005445415.1	Fgla-XP_009570651.1	Fper-XP_005230888.1	Gfor-XP_005415590.1	Ggal-NP_990056.1	Ggan-XP_019377451.1	Gste-XP_009810205.1	Halb-XP_009922022.1	Lcor-XP_017664322.1	Ldis-XP_009958677.1	Lstr-XP_021399050.1	Mnub-XP_008944070.1	Mund-XP_005149203.1	Muni-XP_010182555.1	Mvit-XP_008923018.1	Nmel-XP_021249038.1	Nnip-XP_009473093.1	Nnot-XP_010009471.1	Ohoa-XP_009932264.1	Pade-XP_009328950.1	Pcar-XP_009512955.1	Pcri-XP_009479867.1	Pgut-XP_010078873.1	Phum-XP_005517714.1	Plep-XP_010281454.1	Pmaj-XP_015479949.1	Ppub-XP_009909179.1	Svul-XP_014745174.1	Talb-XP_009970400.1	Tery-XP_009988707.1	Tgut1-XP_002191294.1	Tgut1-XP_012428936.1	Zalb-XP_005483896.1
-group_0_1	115.6107	Acar-XP_010163578.1	Acyg-XP_013040763.1	Afor-XP_019326128.1	Apla-XP_021128354.1	Asin-XP_006025610.2	Avit-XP_009875221.1	Breg-XP_010310914.1	Brhi-XP_010134615.1	Cann-XP_008497831.1	Ccan-XP_009563276.1	Ccor-XP_010410023.1	Ccri-XP_009699574.1	Cjap-XP_015717471.1	Cmac-XP_010124189.1	Cmyd-XP_007054543.1	Cpel-XP_010002388.1	Cpic-XP_005287972.1	Cstr-XP_010200177.1	Cvoc-XP_009883787.1	Egar-XP_009647487.1	Fgla-XP_009578173.1	Fper-XP_013155138.1	Ggal-NP_990057.1	Halb-XP_009924247.1	Hleu-XP_010584548.1	Lcor-XP_017661517.1	Ldis-XP_009947440.1	Mgal-XP_010708306.2	Mund-XP_005148683.1	Muni-XP_010187950.1	Mvit-XP_017927808.1	Nmel-XP_021252130.1	Nnip-XP_009472930.1	Nnot-XP_010015536.1	Ohoa-XP_009930434.1	Pade-XP_009325341.1	Pcar-XP_009511931.1	Pcri-XP_009483599.1	Pgut-XP_010082525.1	Phum-XP_005517572.1	Plep-XP_010290767.1	Pmaj-XP_015480600.1	Ppub-XP_009903163.1	Psin-XP_014427079.1	Talb-XP_009966306.1	Tery-XP_009977213.1	Tgut1-XP_002197219.1
-group_0_2	114.1264	Aaus-XP_013807673.1	Acar-XP_010167151.1	Achl-XP_009074486.1	Achr-XP_011574988.1	Avit-XP_009876193.1	Brhi-XP_010144488.1	Cann-XP_008494158.1	Ccan-XP_009558080.1	Ccor-XP_010404899.1	Ccri-XP_009707893.1	Cjap-XP_015723629.1	Cmac-XP_010123198.1	Cpel-XP_010005644.1	Cpic-XP_005314340.1	Cpug-XP_014809790.1	Cstr-XP_010196023.1	Cvoc-XP_009888482.1	Egar-XP_009641851.1	Ehel-XP_010145466.1	Falb-XP_005049244.1	Fgla-XP_009573771.1	Gfor-XP_005415995.1	Ggal-NP_001189391.1	Gste-XP_009807246.1	Hleu-XP_010563070.1	Ldis-XP_009950008.1	Lstr-XP_021411077.1	Mgal-XP_010711730.1	Mund-XP_005145602.2	Muni-XP_010189510.1	Nnip-XP_009460549.1	Nnot-XP_010009278.1	Ohoa-XP_009938107.1	Pcar-XP_009506123.1	Pcri-XP_009479033.1	Pgut-XP_010076877.1	Phum-XP_005519962.2	Plep-XP_010285479.1	Ppub-XP_009894784.1	Psin-XP_006118011.1	Scan-XP_009086337.1	Svul-XP_014734929.1	Talb-XP_009974979.1	Tery-XP_009976784.1	Tgut1-XP_002188318.3	Zalb-XP_005484242.1
-group_0_3	111.1932	Aaus-XP_013797196.1	Achl-XP_009078556.1	Acyg-XP_013030032.1	Apla-XP_005014501.1	Avit-XP_009876249.1	Breg-XP_010295946.1	Cann-XP_008488344.1	Cbra-XP_008632648.1	Ccan-XP_009568871.1	Ccri-XP_009697487.1	Cjap-XP_015722817.1	Cmac-XP_010117445.1	Cpic-XP_005293940.1	Cpug-XP_014814053.1	Cstr-XP_010198191.1	Cvoc-XP_009879870.1	Egar-XP_009634188.1	Ehel-XP_010155261.1	Fgla-XP_009578529.1	Gfor-XP_005416425.1	Ggal-XP_421764.3	Gste-XP_009805143.1	Halb-XP_009923386.1	Ldis-XP_009948704.1	Lstr-XP_021381698.1	Mgal-XP_019473523.1	Mvit-XP_017924402.1	Nmel-XP_021255526.1	Nnip-XP_009474328.1	Nnot-XP_010010881.1	Ohoa-XP_009932919.1	Pade-XP_009324216.1	Pcar-XP_009508983.1	Pcri-XP_009483464.1	Phum-XP_005520811.1	Plep-XP_010288794.1	Ppub-XP_009906461.1	Psin-XP_006135034.1	Scam-XP_009666939.1	Scan-XP_009085424.1	Svul-XP_014728008.1	Talb-XP_009965879.1	Tgut1-XP_012430035.1	Tgut2-XP_010215551.1	Zalb-XP_005481147.1
-group_0_4	103.7729	Aaus-XP_013807671.1	Acar-XP_010165007.1	Achr-XP_011574945.1	Afor-XP_009282933.1	Apla-XP_012950189.1	Avit-XP_009876852.1	Breg-XP_010296000.1	Cann-XP_008494202.1	Ccan-XP_009558108.1	Ccri-XP_009701338.1	Cmac-XP_010125639.1	Cmyd-XP_007072004.1	Cpel-XP_010005642.1	Cpug-XP_014810034.1	Cvoc-XP_009888483.1	Egar-XP_009641850.1	Ehel-XP_010147131.1	Falb-XP_005049234.1	Fgla-XP_009583496.1	Gfor-XP_005415994.1	Ggal-XP_421936.4	Gste-XP_009807895.1	Halb-XP_009924272.1	Ldis-XP_009949374.1	Lstr-XP_021411054.1	Mgal-XP_010711743.1	Mnub-XP_008941675.1	Mund-XP_005140102.1	Mund-XP_005144727.1	Nnip-XP_009460550.1	Nnot-XP_010017544.1	Ohoa-XP_009938108.1	Pade-XP_009330078.1	Pcar-XP_009500813.1	Pcri-XP_009483191.1	Phum-XP_005519961.1	Plep-XP_010288754.1	Pmaj-XP_015489704.1	Ppub-XP_009894800.1	Scam-XP_009682549.1	Scan-XP_009086338.1	Talb-XP_009963924.1	Tgut1-XP_002188263.2	Tgut2-XP_010222872.1	Zalb-XP_005484241.1
-group_0_5	96.5389	Achl-XP_009074285.1	Afor-XP_009285422.1	Avit-XP_009872031.1	Breg-XP_010308307.1	Brhi-XP_010140546.1	Cann-XP_008497332.1	Ccan-XP_009564969.1	Ccor-XP_010394452.1	Ccri-XP_009706668.1	Cmyd-XP_007066518.1	Cpel-XP_009996635.1	Cpic-XP_005281708.1	Cvoc-XP_009891089.1	Egar-XP_009637435.1	Falb-XP_005038461.2	Fche-XP_014143045.1	Fper-XP_013153061.1	Gfor-XP_005430019.1	Ggal-NP_001161173.1	Gste-XP_009806633.1	Halb-XP_009910597.1	Hleu-XP_010565918.1	Ldis-XP_009946982.1	Lstr-XP_021404675.1	Mgal-XP_010715921.1	Mund-XP_005144852.1	Muni-XP_010184195.1	Nmel-XP_021251148.1	Nnip-XP_009459864.1	Nnot-XP_010011239.1	Ohoa-XP_009930304.1	Pade-XP_009326897.1	Phum-XP_005523866.1	Plep-XP_010281146.1	Pmaj-XP_015496309.1	Ppub-XP_009897931.1	Scam-XP_009683457.1	Scan-XP_009100903.1	Svul-XP_014747857.1	Talb-XP_009968311.1	Tgut1-XP_002192067.2	Zalb-XP_005495024.1
-group_0_6	95.903	Aaus-XP_013807675.1	Acar-XP_010165008.1	Achl-XP_009074487.1	Afor-XP_009282932.1	Apla-XP_021124568.1	Avit-XP_009876853.1	Breg-XP_010296001.1	Cann-XP_008494157.1	Ccan-XP_009558078.1	Ccor-XP_010404904.1	Ccri-XP_009701337.1	Cjap-XP_015723635.1	Cliv-XP_021155180.1	Cmac-XP_010125640.1	Cpel-XP_010005641.1	Cpug-XP_014818396.1	Cstr-XP_010197451.1	Ehel-XP_010147130.1	Falb-XP_005049235.1	Fgla-XP_009583493.1	Gfor-XP_005415993.1	Ggal-NP_001038154.1	Gste-XP_009807896.1	Halb-XP_009924273.1	Lcor-XP_017693623.1	Ldis-XP_009949365.1	Lstr-XP_021411019.1	Mgal-XP_010711755.1	Muni-XP_010177246.1	Mvit-XP_008929353.1	Nmel-XP_021256512.1	Nnot-XP_010017555.1	Pade-XP_009331031.1	Pcar-XP_009500812.1	Pcri-XP_009482626.1	Pgut-XP_010071041.1	Plep-XP_010288743.1	Ppub-XP_009894798.1	Scam-XP_009682550.1	Svul-XP_014734940.1	Talb-XP_009963925.1	Tgut1-XP_012430417.1
-group_0_7	86.1436	Aaus-XP_013807775.1	Achr-XP_011575010.1	Acyg-XP_013043041.1	Afor-XP_009282931.1	Asin-XP_006022169.1	Brhi-XP_010133584.1	Cann-XP_008494156.1	Cjap-XP_015723633.1	Cliv-XP_021155179.1	Cmyd-XP_007059506.1	Cpel-XP_010005640.1	Cpug-XP_014809874.1	Cvoc-XP_009888484.1	Egar-XP_009641849.1	Falb-XP_005049226.1	Fche-XP_014133274.1	Fper-XP_013161015.1	Gfor-XP_005415992.1	Ggal-NP_989923.1	Halb-XP_009919268.1	Hleu-XP_010563140.1	Lcor-XP_017689443.1	Lstr-XP_021411142.1	Mgal-XP_003207543.1	Muni-XP_010177244.1	Mvit-XP_017927167.1	Nmel-XP_021253377.1	Nnip-XP_009460551.1	Ohoa-XP_009938109.1	Pade-XP_009330066.1	Ppub-XP_009894783.1	Scam-XP_009682548.1	Scan-XP_009086335.1	Svul-XP_014734964.1	Talb-XP_009961244.1	Tgut1-XP_002190143.1	Tgut2-XP_010222877.1	Zalb-XP_005484240.1
-group_0_8	62.6434	Aaus-XP_013808908.1	Achr-XP_011583470.1	Afor-XP_009288035.1	Apla-XP_021124881.1	Asin-XP_006037744.1	Cann-XP_008489460.1	Ccan-XP_009560717.1	Cjap-XP_015737946.1	Cmyd-XP_007067800.1	Cpel-XP_010003525.1	Cpor-XP_019397069.1	Cvoc-XP_009888283.1	Egar-XP_009644820.1	Falb-XP_005057807.1	Fper-XP_013155413.1	Gfor-XP_014165459.1	Ggal-XP_424580.5	Ggan-XP_019367434.1	Hleu-XP_010575587.1	Lcor-XP_017687439.1	Lstr-XP_021389475.1	Mgal-XP_010721334.2	Mund-XP_005145535.1	Mvit-XP_017934813.1	Nmel-XP_021272957.1	Ohoa-XP_009940847.1	Pcri-XP_009484245.1	Ppub-XP_009905124.1	Psin-XP_006132789.1	Scam-XP_009687912.1	Tgut1-XP_002190691.2	Tgut2-XP_010226293.1	Zalb-XP_014128778.1
-group_0_9	51.3829	Aaus-XP_013798363.1	Achr-XP_011592833.1	Afor-XP_009274713.1	Breg-XP_010307140.1	Ccan-XP_009560405.1	Ccri-XP_009703294.1	Cliv-XP_005515064.1	Cmac-XP_010125475.1	Cpug-XP_014808566.1	Cstr-XP_010193785.1	Cvoc-XP_009887176.1	Egar-XP_009643261.1	Fgla-XP_009573990.1	Fper-XP_005236179.1	Hleu-XP_010584226.1	Mnub-XP_008937577.1	Mund-XP_005139687.1	Muni-XP_010189744.1	Nmel-XP_021270990.1	Nnip-XP_009463110.1	Nnot-XP_010022076.1	Pade-XP_009321893.1	Pcar-XP_009511202.1	Pgut-XP_010085267.1	Plep-XP_010282153.1	Scam-XP_009676466.1	Talb-XP_009970325.1
-group_0_10	30.2185	Achr-XP_011573657.1	Acyg-XP_013056451.1	Afor-XP_009283935.1	Breg-XP_010306058.1	Ccan-XP_009567978.1	Cpel-XP_010000563.1	Cpug-XP_014814213.1	Cstr-XP_010197422.1	Cvoc-XP_009881756.1	Egar-XP_009632096.1	Fgla-XP_009572183.1	Fper-XP_005235802.1	Gste-XP_009807903.1	Halb-XP_009921492.1	Mgal-XP_003214157.1	Nmel-XP_021230580.1	Nnip-XP_009474633.1	Pade-XP_009333346.1	Talb-XP_009966940.1
-group_0_11	12.4519	Amis-XP_006268804.1	Asin-XP_006031223.1	Cmyd-XP_007067525.1	Cpic-XP_005313463.1	Cpor-XP_019412216.1	Ggan-XP_019356914.1	Psin-XP_006129195.1
-group_0_12	8.2432	Amis-XP_006267994.1	Asin-XP_006033845.1	Cmyd-XP_007054624.1	Cpic-XP_008173016.1	Cpor-XP_019402013.1	Psin-XP_014427356.1
-group_0_14	8.2059	Amis-XP_006263127.1	Asin-XP_006037942.1	Cpor-XP_019393144.1	Ggan-XP_019364464.1
-group_0_13_0	3.6958	Cmyd-XP_007070748.1	Cpic-XP_005278627.1	Psin-XP_006121821.1
-group_0_15	2.1732	Cmyd-XP_007072003.1	Psin-XP_014434339.1
-group_0_16	3.3456	Amis-XP_006272609.1	Asin-XP_006022170.1
-group_0_13_1	1.1275	Psin-XP_006121825.1
+bird_0_0_0	161.6026	Acar-XP_010171751.1	Achl-XP_009067452.1	Achr-XP_011577228.1	Acyg-XP_013035279.1	Afor-XP_009275633.1	Amis-XP_006263939.1	Apla-XP_005030551.1	Asin-XP_006026683.1	Breg-XP_010308818.1	Brhi-XP_010129400.1	Cann-XP_008490097.1	Cbra-XP_008639693.1	Ccan-XP_009563972.1	Ccri-XP_009697353.1	Cjap-XP_015716892.1	Cliv-XP_005500235.1	Cmyd-XP_007054526.1	Cpel-XP_010000752.1	Cpor-XP_019390228.1	Cpug-XP_014800971.1	Cvoc-XP_009890080.1	Egar-XP_009640697.1	Falb-XP_005045177.1	Fche-XP_005445415.1	Fgla-XP_009570651.1	Fper-XP_005230888.1	Gfor-XP_005415590.1	Ggal-NP_990056.1	Ggan-XP_019377451.1	Gste-XP_009810205.1	Halb-XP_009922022.1	Lcor-XP_017664322.1	Ldis-XP_009958677.1	Lstr-XP_021399050.1	Mnub-XP_008944070.1	Mund-XP_005149203.1	Muni-XP_010182555.1	Mvit-XP_008923018.1	Nmel-XP_021249038.1	Nnip-XP_009473093.1	Nnot-XP_010009471.1	Ohoa-XP_009932264.1	Pade-XP_009328950.1	Pcar-XP_009512955.1	Pcri-XP_009479867.1	Pgut-XP_010078873.1	Phum-XP_005517714.1	Plep-XP_010281454.1	Pmaj-XP_015479949.1	Ppub-XP_009909179.1	Svul-XP_014745174.1	Talb-XP_009970400.1	Tery-XP_009988707.1	Tgut1-XP_002191294.1	Tgut1-XP_012428936.1	Zalb-XP_005483896.1
+bird_0_1	115.6107	Acar-XP_010163578.1	Acyg-XP_013040763.1	Afor-XP_019326128.1	Apla-XP_021128354.1	Asin-XP_006025610.2	Avit-XP_009875221.1	Breg-XP_010310914.1	Brhi-XP_010134615.1	Cann-XP_008497831.1	Ccan-XP_009563276.1	Ccor-XP_010410023.1	Ccri-XP_009699574.1	Cjap-XP_015717471.1	Cmac-XP_010124189.1	Cmyd-XP_007054543.1	Cpel-XP_010002388.1	Cpic-XP_005287972.1	Cstr-XP_010200177.1	Cvoc-XP_009883787.1	Egar-XP_009647487.1	Fgla-XP_009578173.1	Fper-XP_013155138.1	Ggal-NP_990057.1	Halb-XP_009924247.1	Hleu-XP_010584548.1	Lcor-XP_017661517.1	Ldis-XP_009947440.1	Mgal-XP_010708306.2	Mund-XP_005148683.1	Muni-XP_010187950.1	Mvit-XP_017927808.1	Nmel-XP_021252130.1	Nnip-XP_009472930.1	Nnot-XP_010015536.1	Ohoa-XP_009930434.1	Pade-XP_009325341.1	Pcar-XP_009511931.1	Pcri-XP_009483599.1	Pgut-XP_010082525.1	Phum-XP_005517572.1	Plep-XP_010290767.1	Pmaj-XP_015480600.1	Ppub-XP_009903163.1	Psin-XP_014427079.1	Talb-XP_009966306.1	Tery-XP_009977213.1	Tgut1-XP_002197219.1
+bird_0_2	114.1264	Aaus-XP_013807673.1	Acar-XP_010167151.1	Achl-XP_009074486.1	Achr-XP_011574988.1	Avit-XP_009876193.1	Brhi-XP_010144488.1	Cann-XP_008494158.1	Ccan-XP_009558080.1	Ccor-XP_010404899.1	Ccri-XP_009707893.1	Cjap-XP_015723629.1	Cmac-XP_010123198.1	Cpel-XP_010005644.1	Cpic-XP_005314340.1	Cpug-XP_014809790.1	Cstr-XP_010196023.1	Cvoc-XP_009888482.1	Egar-XP_009641851.1	Ehel-XP_010145466.1	Falb-XP_005049244.1	Fgla-XP_009573771.1	Gfor-XP_005415995.1	Ggal-NP_001189391.1	Gste-XP_009807246.1	Hleu-XP_010563070.1	Ldis-XP_009950008.1	Lstr-XP_021411077.1	Mgal-XP_010711730.1	Mund-XP_005145602.2	Muni-XP_010189510.1	Nnip-XP_009460549.1	Nnot-XP_010009278.1	Ohoa-XP_009938107.1	Pcar-XP_009506123.1	Pcri-XP_009479033.1	Pgut-XP_010076877.1	Phum-XP_005519962.2	Plep-XP_010285479.1	Ppub-XP_009894784.1	Psin-XP_006118011.1	Scan-XP_009086337.1	Svul-XP_014734929.1	Talb-XP_009974979.1	Tery-XP_009976784.1	Tgut1-XP_002188318.3	Zalb-XP_005484242.1
+bird_0_3	111.1932	Aaus-XP_013797196.1	Achl-XP_009078556.1	Acyg-XP_013030032.1	Apla-XP_005014501.1	Avit-XP_009876249.1	Breg-XP_010295946.1	Cann-XP_008488344.1	Cbra-XP_008632648.1	Ccan-XP_009568871.1	Ccri-XP_009697487.1	Cjap-XP_015722817.1	Cmac-XP_010117445.1	Cpic-XP_005293940.1	Cpug-XP_014814053.1	Cstr-XP_010198191.1	Cvoc-XP_009879870.1	Egar-XP_009634188.1	Ehel-XP_010155261.1	Fgla-XP_009578529.1	Gfor-XP_005416425.1	Ggal-XP_421764.3	Gste-XP_009805143.1	Halb-XP_009923386.1	Ldis-XP_009948704.1	Lstr-XP_021381698.1	Mgal-XP_019473523.1	Mvit-XP_017924402.1	Nmel-XP_021255526.1	Nnip-XP_009474328.1	Nnot-XP_010010881.1	Ohoa-XP_009932919.1	Pade-XP_009324216.1	Pcar-XP_009508983.1	Pcri-XP_009483464.1	Phum-XP_005520811.1	Plep-XP_010288794.1	Ppub-XP_009906461.1	Psin-XP_006135034.1	Scam-XP_009666939.1	Scan-XP_009085424.1	Svul-XP_014728008.1	Talb-XP_009965879.1	Tgut1-XP_012430035.1	Tgut2-XP_010215551.1	Zalb-XP_005481147.1
+bird_0_4	103.7729	Aaus-XP_013807671.1	Acar-XP_010165007.1	Achr-XP_011574945.1	Afor-XP_009282933.1	Apla-XP_012950189.1	Avit-XP_009876852.1	Breg-XP_010296000.1	Cann-XP_008494202.1	Ccan-XP_009558108.1	Ccri-XP_009701338.1	Cmac-XP_010125639.1	Cmyd-XP_007072004.1	Cpel-XP_010005642.1	Cpug-XP_014810034.1	Cvoc-XP_009888483.1	Egar-XP_009641850.1	Ehel-XP_010147131.1	Falb-XP_005049234.1	Fgla-XP_009583496.1	Gfor-XP_005415994.1	Ggal-XP_421936.4	Gste-XP_009807895.1	Halb-XP_009924272.1	Ldis-XP_009949374.1	Lstr-XP_021411054.1	Mgal-XP_010711743.1	Mnub-XP_008941675.1	Mund-XP_005140102.1	Mund-XP_005144727.1	Nnip-XP_009460550.1	Nnot-XP_010017544.1	Ohoa-XP_009938108.1	Pade-XP_009330078.1	Pcar-XP_009500813.1	Pcri-XP_009483191.1	Phum-XP_005519961.1	Plep-XP_010288754.1	Pmaj-XP_015489704.1	Ppub-XP_009894800.1	Scam-XP_009682549.1	Scan-XP_009086338.1	Talb-XP_009963924.1	Tgut1-XP_002188263.2	Tgut2-XP_010222872.1	Zalb-XP_005484241.1
+bird_0_5	96.5389	Achl-XP_009074285.1	Afor-XP_009285422.1	Avit-XP_009872031.1	Breg-XP_010308307.1	Brhi-XP_010140546.1	Cann-XP_008497332.1	Ccan-XP_009564969.1	Ccor-XP_010394452.1	Ccri-XP_009706668.1	Cmyd-XP_007066518.1	Cpel-XP_009996635.1	Cpic-XP_005281708.1	Cvoc-XP_009891089.1	Egar-XP_009637435.1	Falb-XP_005038461.2	Fche-XP_014143045.1	Fper-XP_013153061.1	Gfor-XP_005430019.1	Ggal-NP_001161173.1	Gste-XP_009806633.1	Halb-XP_009910597.1	Hleu-XP_010565918.1	Ldis-XP_009946982.1	Lstr-XP_021404675.1	Mgal-XP_010715921.1	Mund-XP_005144852.1	Muni-XP_010184195.1	Nmel-XP_021251148.1	Nnip-XP_009459864.1	Nnot-XP_010011239.1	Ohoa-XP_009930304.1	Pade-XP_009326897.1	Phum-XP_005523866.1	Plep-XP_010281146.1	Pmaj-XP_015496309.1	Ppub-XP_009897931.1	Scam-XP_009683457.1	Scan-XP_009100903.1	Svul-XP_014747857.1	Talb-XP_009968311.1	Tgut1-XP_002192067.2	Zalb-XP_005495024.1
+bird_0_6	95.903	Aaus-XP_013807675.1	Acar-XP_010165008.1	Achl-XP_009074487.1	Afor-XP_009282932.1	Apla-XP_021124568.1	Avit-XP_009876853.1	Breg-XP_010296001.1	Cann-XP_008494157.1	Ccan-XP_009558078.1	Ccor-XP_010404904.1	Ccri-XP_009701337.1	Cjap-XP_015723635.1	Cliv-XP_021155180.1	Cmac-XP_010125640.1	Cpel-XP_010005641.1	Cpug-XP_014818396.1	Cstr-XP_010197451.1	Ehel-XP_010147130.1	Falb-XP_005049235.1	Fgla-XP_009583493.1	Gfor-XP_005415993.1	Ggal-NP_001038154.1	Gste-XP_009807896.1	Halb-XP_009924273.1	Lcor-XP_017693623.1	Ldis-XP_009949365.1	Lstr-XP_021411019.1	Mgal-XP_010711755.1	Muni-XP_010177246.1	Mvit-XP_008929353.1	Nmel-XP_021256512.1	Nnot-XP_010017555.1	Pade-XP_009331031.1	Pcar-XP_009500812.1	Pcri-XP_009482626.1	Pgut-XP_010071041.1	Plep-XP_010288743.1	Ppub-XP_009894798.1	Scam-XP_009682550.1	Svul-XP_014734940.1	Talb-XP_009963925.1	Tgut1-XP_012430417.1
+bird_0_7	86.1436	Aaus-XP_013807775.1	Achr-XP_011575010.1	Acyg-XP_013043041.1	Afor-XP_009282931.1	Asin-XP_006022169.1	Brhi-XP_010133584.1	Cann-XP_008494156.1	Cjap-XP_015723633.1	Cliv-XP_021155179.1	Cmyd-XP_007059506.1	Cpel-XP_010005640.1	Cpug-XP_014809874.1	Cvoc-XP_009888484.1	Egar-XP_009641849.1	Falb-XP_005049226.1	Fche-XP_014133274.1	Fper-XP_013161015.1	Gfor-XP_005415992.1	Ggal-NP_989923.1	Halb-XP_009919268.1	Hleu-XP_010563140.1	Lcor-XP_017689443.1	Lstr-XP_021411142.1	Mgal-XP_003207543.1	Muni-XP_010177244.1	Mvit-XP_017927167.1	Nmel-XP_021253377.1	Nnip-XP_009460551.1	Ohoa-XP_009938109.1	Pade-XP_009330066.1	Ppub-XP_009894783.1	Scam-XP_009682548.1	Scan-XP_009086335.1	Svul-XP_014734964.1	Talb-XP_009961244.1	Tgut1-XP_002190143.1	Tgut2-XP_010222877.1	Zalb-XP_005484240.1
+bird_0_8	62.6434	Aaus-XP_013808908.1	Achr-XP_011583470.1	Afor-XP_009288035.1	Apla-XP_021124881.1	Asin-XP_006037744.1	Cann-XP_008489460.1	Ccan-XP_009560717.1	Cjap-XP_015737946.1	Cmyd-XP_007067800.1	Cpel-XP_010003525.1	Cpor-XP_019397069.1	Cvoc-XP_009888283.1	Egar-XP_009644820.1	Falb-XP_005057807.1	Fper-XP_013155413.1	Gfor-XP_014165459.1	Ggal-XP_424580.5	Ggan-XP_019367434.1	Hleu-XP_010575587.1	Lcor-XP_017687439.1	Lstr-XP_021389475.1	Mgal-XP_010721334.2	Mund-XP_005145535.1	Mvit-XP_017934813.1	Nmel-XP_021272957.1	Ohoa-XP_009940847.1	Pcri-XP_009484245.1	Ppub-XP_009905124.1	Psin-XP_006132789.1	Scam-XP_009687912.1	Tgut1-XP_002190691.2	Tgut2-XP_010226293.1	Zalb-XP_014128778.1
+bird_0_9	51.3829	Aaus-XP_013798363.1	Achr-XP_011592833.1	Afor-XP_009274713.1	Breg-XP_010307140.1	Ccan-XP_009560405.1	Ccri-XP_009703294.1	Cliv-XP_005515064.1	Cmac-XP_010125475.1	Cpug-XP_014808566.1	Cstr-XP_010193785.1	Cvoc-XP_009887176.1	Egar-XP_009643261.1	Fgla-XP_009573990.1	Fper-XP_005236179.1	Hleu-XP_010584226.1	Mnub-XP_008937577.1	Mund-XP_005139687.1	Muni-XP_010189744.1	Nmel-XP_021270990.1	Nnip-XP_009463110.1	Nnot-XP_010022076.1	Pade-XP_009321893.1	Pcar-XP_009511202.1	Pgut-XP_010085267.1	Plep-XP_010282153.1	Scam-XP_009676466.1	Talb-XP_009970325.1
+bird_0_10	30.2185	Achr-XP_011573657.1	Acyg-XP_013056451.1	Afor-XP_009283935.1	Breg-XP_010306058.1	Ccan-XP_009567978.1	Cpel-XP_010000563.1	Cpug-XP_014814213.1	Cstr-XP_010197422.1	Cvoc-XP_009881756.1	Egar-XP_009632096.1	Fgla-XP_009572183.1	Fper-XP_005235802.1	Gste-XP_009807903.1	Halb-XP_009921492.1	Mgal-XP_003214157.1	Nmel-XP_021230580.1	Nnip-XP_009474633.1	Pade-XP_009333346.1	Talb-XP_009966940.1
+bird_0_11	12.4519	Amis-XP_006268804.1	Asin-XP_006031223.1	Cmyd-XP_007067525.1	Cpic-XP_005313463.1	Cpor-XP_019412216.1	Ggan-XP_019356914.1	Psin-XP_006129195.1
+bird_0_12	8.2432	Amis-XP_006267994.1	Asin-XP_006033845.1	Cmyd-XP_007054624.1	Cpic-XP_008173016.1	Cpor-XP_019402013.1	Psin-XP_014427356.1
+bird_0_14	8.2059	Amis-XP_006263127.1	Asin-XP_006037942.1	Cpor-XP_019393144.1	Ggan-XP_019364464.1
+bird_0_13_0	3.6958	Cmyd-XP_007070748.1	Cpic-XP_005278627.1	Psin-XP_006121821.1
+bird_0_15	2.1732	Cmyd-XP_007072003.1	Psin-XP_014434339.1
+bird_0_16	3.3456	Amis-XP_006272609.1	Asin-XP_006022170.1
+bird_0_13_1	1.1275	Psin-XP_006121825.1
 
 ```
 
 Use the [group_by_cluster](group_by_cluster) program (bundled with RD-MCL) to map the definition line from the original sequence file back onto the gene ids and print them out as a list:
 
 ```text
-$: group_by_cluster bird/final_clusters.txt bird_casps.fa
+$: group_by_cluster bird
 ```
 
 ```text
-group_0_0_0
+bird_0_0_0
 Acar-XP_010171751.1  PREDICTED: caspase-3 [Antrostomus carolinensis]
 Achl-XP_009067452.1  PREDICTED: caspase-3 [Acanthisitta chloris]
 Achr-XP_011577228.1  PREDICTED: caspase-3 [Aquila chrysaetos canadensis]
@@ -525,20 +537,20 @@ Amis-XP_006263939.1  PREDICTED: caspase-3 [Alligator mississippiensis]
 
 ......
 
-group_0_13_0
+bird_0_13_0
 Cmyd-XP_007070748.1  PREDICTED: caspase-14-like [Chelonia mydas]
 Cpic-XP_005278627.1  PREDICTED: caspase-14-like [Chrysemys picta bellii]
 Psin-XP_006121821.1  PREDICTED: caspase-14-like [Pelodiscus sinensis]
 
-group_0_15
+bird_0_15
 Cmyd-XP_007072003.1  PREDICTED: caspase-8-like [Chelonia mydas]
 Psin-XP_014434339.1  PREDICTED: caspase-8-like [Pelodiscus sinensis]
 
-group_0_16
+bird_0_16
 Amis-XP_006272609.1  PREDICTED: caspase-8 [Alligator mississippiensis]
 Asin-XP_006022170.1  PREDICTED: caspase-8-like [Alligator sinensis]
 
-group_0_13_1
+bird_0_13_1
 Psin-XP_006121825.1  PREDICTED: caspase-14-like [Pelodiscus sinensis]
 
 ```
@@ -546,14 +558,14 @@ Psin-XP_006121825.1  PREDICTED: caspase-14-like [Pelodiscus sinensis]
 This is an excellent way to get an initial feel for how clean the orthogroups are, how well these genes have been annotated in RefSeq, and whether there are any previously unrecognized orthogroups. For example, almost all of the bird caspase records are annotated and almost all of the annotations are sorted perfectly into the clusters returned by RD-MCL. Out of the 465 sequences analyzed, one is labelled as `uncharacterized` and four are labelled differently from the majority of sequences in their cluster. All of these are listed below:
 
 ```text
-group_0_0_0 (putative caspase-3)
+bird_0_0_0 (putative caspase-3)
 .....
 Tery-XP_009988707.1  PREDICTED: caspase-3 [Tauraco erythrolophus]
 Tgut1-XP_002191294.1  PREDICTED: caspase-3-like [Taeniopygia guttata]
 Tgut1-XP_012428936.1  PREDICTED: uncharacterized protein LOC100222232 [Taeniopygia guttata]
 Zalb-XP_005483896.1  PREDICTED: caspase-3 [Zonotrichia albicollis]
 
-group_0_7 (putative caspase-8)
+bird_0_7 (putative caspase-8)
 .....
 Falb-XP_005049226.1  PREDICTED: caspase-8-like [Ficedula albicollis]
 Fche-XP_014133274.1  PREDICTED: caspase-8-like [Falco cherrug]
@@ -562,14 +574,14 @@ Gfor-XP_005415992.1  PREDICTED: caspase-8-like [Geospiza fortis]
 Ggal-NP_989923.1  caspase-8 [Gallus gallus]
 .....
 
-group_0_10 (putative caspase-3)
+bird_0_10 (putative caspase-3)
 Achr-XP_011573657.1  PREDICTED: caspase-3-like [Aquila chrysaetos canadensis]
 Acyg-XP_013056451.1  PREDICTED: caspase-10-like [Anser cygnoides domesticus]
 Afor-XP_009283935.1  PREDICTED: caspase-3 [Aptenodytes forsteri]
 Breg-XP_010306058.1  PREDICTED: caspase-3-like [Balearica regulorum gibbericeps]
 .....
 
-group_0_11 (caspase-3/7?)
+bird_0_11 (caspase-3/7?)
 Amis-XP_006268804.1  PREDICTED: caspase-3 [Alligator mississippiensis]
 Asin-XP_006031223.1  PREDICTED: caspase-3-like [Alligator sinensis]
 Cmyd-XP_007067525.1  PREDICTED: caspase-3-like [Chelonia mydas]
@@ -579,7 +591,7 @@ Ggan-XP_019356914.1  PREDICTED: caspase-3-like [Gavialis gangeticus]
 Psin-XP_006129195.1  PREDICTED: caspase-7-like [Pelodiscus sinensis]
 ``` 
 
-For the sequences that appear misplaced, is it a failing of RD-MCL or are they misannotated in the public database? It's easy enough to test by creating a gene tree with the questionable sequence(s), a few sequences from the group it has been assigned to, and a few sequences from the group it is annotated as belonging to. The example below looks at the issue in group_0_7, taking sequences from caspase-8 and CFLAR:
+For the sequences that appear misplaced, is it a failing of RD-MCL or are they misannotated in the public database? It's easy enough to test by creating a gene tree with the questionable sequence(s), a few sequences from the group it has been assigned to, and a few sequences from the group it is annotated as belonging to. The example below looks at the issue in bird_0_7, taking sequences from caspase-8 and CFLAR:
 
 ```text
 $: seqbuddy bird_casps.fa --pull_records 'Falb-XP_005049226' 'Fche-XP_014133274' 'Fper-XP_013161015' 'Gfor-XP_005415992' 'Ggal-NP_989923' 'Aaus-XP_013807673' 'Acar-XP_010167151' 'Achl-XP_009074486' 'Achr-XP_011574988' 'Avit-XP_009876193' | \
@@ -603,10 +615,10 @@ $: seqbuddy bird_casps.fa --pull_records Tgut1-XP_002191294 Tgut1-XP_012428936 T
 This result confirms that the uncharacterized sequence has been properly classified as caspase-3 by RD-MCL.
 
 ### Step 7: Visualize RD-MCL results
-To generate a nice visual representation of your RD-MCL results, use the included [homolog_tree_builder](homolog_tree_builder) program. It will convert the final_clusters.txt file into a nexus formatted tree file, combining each group into a color coded polytomy. 
+To generate a nice visual representation of your RD-MCL results, use the included [orthogroup_polytomy_builder](orthogroup_polytomy_builder) program. It will convert the final_clusters.txt file into a nexus formatted tree file, combining each group into a color coded polytomy. 
 
 ```text
-$: homolog_tree_builder bird/final_clusters.txt > bird/bird_casps.nex
+$: orthogroup_polytomy_builder bird/final_clusters.txt > bird/bird_casps.nex
 ```
 
 Use your favorite phylogenetic tree visualization software to open up the file (I recommend [FigTree](http://tree.bio.ed.ac.uk/software/figtree/)). In the tree below, I have exported the image as SVG and annotated each cluster with the appropriate name in Adobe Illustrator.
@@ -627,7 +639,7 @@ All three possibilities are fairly easy to test.
 Our RD-MCL result will be supported if the members of each putative orthogroup forms a monophyletic clade on a maximum likelihood tree. Below, the `seqs` mode and `--group` flag of [group_by_cluster](group_by_cluster) are used to pull out the Casp3 and Casp8 orthogroups, plus Casp9 as an outgroup.
 
 ```text
-$: group_by_cluster bird/final_clusters.txt bird_casps.fa seqs --group group_0_0_0 group_0_6 group_0_7 group_0_8 group_0_10 group_0_11 group_0_15 group_0_16 | \
+$: group_by_cluster bird --mode seqs --group bird_0_0_0 bird_0_6 bird_0_7 bird_0_8 bird_0_10 bird_0_11 bird_0_15 bird_0_16 | \
 seqbuddy --order_recs_by_len | \
 alignbuddy --generate_alignment clustalo "--pileup" | \
 phylobuddy --generate_tree fasttree -o nexus > bird/casp_3_8_9.nex
@@ -643,8 +655,7 @@ Given how cleanly separated the groups are, it's pretty safe to say that RD-MCL 
 Now that orthogroups are defined, the phylogenetic relationships among each of those groups can be analyzed. To do so, first create a consensus sequence for each cluster and then infer a tree from there. Again, [group_by_cluster](group_by_cluster) can help us out by converting each orthogroup into a consensus sequence; simply pass in the keyword `cons`:
 
 ```text
-$: group_by_cluster bird/final_clusters.txt bird_casps.fa cons | \
-seqbuddy --rename_ids "group" "bird" | \
+$: group_by_cluster bird --mode cons | \
 alignbuddy --generate_alignment clustalo | \
 phylobuddy --generate_tree raxml -o nexus > bird/bird_consensus.nex
 ```
@@ -653,15 +664,15 @@ phylobuddy --generate_tree raxml -o nexus > bird/bird_consensus.nex
 
 Working from consensus sequences cleans up much of the noise and greatly reduces runtime compared to inferring very large trees from hundreds of sequences. Two things pop out from the above tree: 1) The Casp8 orthogroups form a monophyletic clade, indicating that they can be considered 'recent' paralogs in birds, and 2) The Casp3 orthogroups are separated by Casp6 and Casp7, which suggests an issue with current nomenclature (see hypothesis 3, below).
 
-**Note**: For this example the 'orphaned' sequences (i.e., clusters with only 1 or 2 records) in group_0_15, group_0_16, and group_0_13_1 were included. We'll see later that more difficult cases can leave many orphans, so it is often helpful to set a minimum cluster size with the `group_by_cluster --min_group_size` flag.
+**Note**: For this example the 'orphaned' sequences (i.e., clusters with only 1 or 2 records) in bird_0_15, bird_0_16, and bird_0_13_1 were included. We'll see later that more difficult cases can leave many orphans, so it is often helpful to set a minimum cluster size with the `group_by_cluster --min_group_size` flag.
 
 ##### Hypothesis 3) The genes have been incorrectly annotated in RefSeq
-Clearly, there are two distinct orthogroups in birds that have been annotated as Casp8. This may not not technically be a case of misannotation, however, because the gene duplication leading to these two orthogroups may be restricted to _Archelosauria_ (indeed, we'll see this is the case in the next section). It's confusing to not differentiate them, but not necessarily incorrect. The two Casp3 orthogroups, on the other hand, are absolutely an annotation error. Both Casp7 and Casp6 share more recent common ancestors with the group_0_0_0 Casp3 than with the group_0_10/11 Casp3. 
+Clearly, there are two distinct orthogroups in birds that have been annotated as Casp8. This may not not technically be a case of misannotation, however, because the gene duplication leading to these two orthogroups may be restricted to _Archelosauria_ (indeed, we'll see this is the case in the next section). It's confusing to not differentiate them, but not necessarily incorrect. The two Casp3 orthogroups, on the other hand, are absolutely an annotation error. Both Casp7 and Casp6 share more recent common ancestors with the bird_0_0_0 Casp3 than with the bird_0_10/11 Casp3. 
 
 Let's first alleviate any misgivings you may have about using consensus sequence phylogenies, which are not commonly used at present. Make a tree from all the sequences in the Casp3, 6, 7 neighborhood, using one of the Casp14 clusters as an outgroup: 
 
  ```text
-$: group_by_cluster bird/final_clusters.txt bird_casps.fa seqs --group group_0_0_0 group_0_1 group_0_3 group_0_10 group_0_11 group_0_14 | \
+$: group_by_cluster bird --mode seqs --group bird_0_0_0 bird_0_1 bird_0_3 bird_0_10 bird_0_11 bird_0_14 | \
 seqbuddy --order_recs_by_len | \
 alignbuddy --generate_alignment clustalo "--pileup" | \
 phylobuddy --generate_tree fasttree -o nexus > bird/casp_3_6_7_14.nex
@@ -671,28 +682,27 @@ phylobuddy --generate_tree fasttree -o nexus > bird/casp_3_6_7_14.nex
 
 The branching pattern among orthogroups is the same (trust in the consensus!). So what might have caused such an egregious oversight in RefSeq? The 'problem' is that we're sequencing genomes at breakneck speed and there's a ton of evolution to sift through (not actually a bad problem to have, in my opinion). There isn't enough person-power at any one institution to tease apart all of the intricacies of every gene family, which is why it's now up to us in the community to perform detailed analyses on our pet proteins. But I digress — let's get back to what's up with Casp3.
 
-The reason for this misnaming is simple: When the first bird genome was sequenced, its predicted gene models were BLASTed against reference organisms. The group_0_10/11 orthogroup did not exist in those references, but it was still _homologous_ to caspases. From our analysis here, we know that it is equally related to the orthogroups represented by group_0_1 (Casp6), group_0_0_0 (Casp3), and group_0_3 (Casp7), but at the time, the top hit just happened to be Casp3. Therefore, it was named Casp3, even though it would have been only a marginally better hit than that for Casp6 or Casp7. The name was cemented in at this point, however, so the next time a group_0_10/11 sequence was identified, of course its top hit was the faux-Casp3 from the first bird genome. I assure you, RefSeq is riddled with cases of misannotation like this.
+The reason for this misnaming is simple: When the first bird genome was sequenced, its predicted gene models were BLASTed against reference organisms. The bird_0_10/11 orthogroup did not exist in those references, but it was still _homologous_ to caspases. From our analysis here, we know that it is equally related to the orthogroups represented by bird_0_1 (Casp6), bird_0_0_0 (Casp3), and bird_0_3 (Casp7), but at the time, the top hit just happened to be Casp3. Therefore, it was named Casp3, even though it would have been only a marginally better hit than that for Casp6 or Casp7. The name was cemented in at this point, however, so the next time a bird_0_10/11 sequence was identified, of course its top hit was the faux-Casp3 from the first bird genome. I assure you, RefSeq is riddled with cases of misannotation like this.
 
 ### Step 9: Piecing together deeper evolutionary puzzles in caspases
 The bird caspases are a very easy group to work with because the orthogroups are so cleanly separated from one another. In fact, this tends to be true across most gene families, so I highly recommend including them in your analysis. The mammals also tend to generate rather clean clusters.
 
 ```text
-$: homolog_tree_builder mammal/final_clusters.txt > mammal/mammal_casps.nex
+$: orthogroup_polytomy_builder mammal/final_clusters.txt > mammal/mammal_casps.nex
 ```
 
 [<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mammal_casps.nex.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mammal_casps.nex.png)
 
 
 ```text
-$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa cons | \
-seqbuddy --rename_ids "group" "mamm" | \
+$: group_by_cluster mammal --mode cons | \
 alignbuddy --generate_alignment clustalo | \
 phylobuddy --generate_tree raxml -o nexus > mammal/mammal_consensus.nex
 ```
 
 [<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mammal_consensus.nex.png"  width=70%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mammal_consensus.nex.png)
 
-As mentioned earlier, including small clusters with orphaned sequences can clutter the tree, but keeping them in this mammal tree nicely illustrates that the method is working; all of the orphaned sequences have been pre-annotated in RefSeq and they all group closely with their larger consensus orthogroups (you can confirm this with `$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa`). For reference, the size of each orthogroup is indicated in parentheses beside each gene name. Interestingly, this tree also supplies new information pertaining to the Casp8 orthogroups we observed in the bird analysis. Notice group_0_43; it contains a single orphaned record that has been annotated as Casp18. Have a quick look at its GenBank record:
+As mentioned earlier, including small clusters with orphaned sequences can clutter the tree, but keeping them in this mammal tree nicely illustrates that the method is working; all of the orphaned sequences have been pre-annotated in RefSeq and they all group closely with their larger consensus orthogroups (you can confirm this with `$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa`). For reference, the size of each orthogroup is indicated in parentheses beside each gene name. Interestingly, this tree also supplies new information pertaining to the Casp8 orthogroups we observed in the bird analysis. Notice mamm_0_43; it contains a single orphaned record that has been annotated as Casp18. Have a quick look at its GenBank record:
 
 ```text
 $: seqbuddy refseq_casps.gb --pull_records 'NP_00110783'
@@ -737,11 +747,9 @@ In the publication referenced in the GenBank record, Eckhart _et. al._ explains 
 They classify the chicken 'initiator caspase' as Casp18, which is part of bird_0_6 (Casp8), so let's see if we can support their claim and classify all of the sequences in bird_0_6 as caspase-18. To do so, create a tree from all of the orthogroups in the evolutionary neighborhood of Casp-18 from both birds and mammals: Casps-8, -10, and CFLAR, with Casp-2 as an outgroup.
 
 ```text
-$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa seqs --group group_0_6 group_0_8 group_0_11 group_0_13 group_0_15 group_0_43 | \
-seqbuddy --rename_ids group mamm > Casp18.fa
+$: group_by_cluster mammal --mode seqs --group mamm_0_6 mamm_0_8 mamm_0_11 mamm_0_13 mamm_0_15 mamm_0_43 > Casp18.fa
 
-$: group_by_cluster bird/final_clusters.txt bird_casps.fa seqs --group group_0_2 group_0_4 group_0_5 group_0_6 group_0_7 group_0_15 group_0_16 | \
-seqbuddy --rename_ids group bird >> Casp18.fa
+$: group_by_cluster bird --mode seqs --group bird_0_2 bird_0_4 bird_0_5 bird_0_6 bird_0_7 bird_0_15 bird_0_16 >> Casp18.fa
 
 $: alignbuddy Casp18.fa --generate_alignment clustalo | phylobuddy --generate_tree fasttree -o nexus > Casp18.nex
 ```
@@ -755,7 +763,6 @@ A [dedicated wiki page](Orphans) digs further into how orphaned sequences can be
 
 ```text
 $: group_by_cluster mammal/final_clusters.txt mammal_casps.fa cons --min_size 5 | \
-seqbuddy --rename_ids "group" "mamm" | \
 alignbuddy --generate_alignment clustalo | \
 phylobuddy --generate_tree raxml -o nexus > mammal/mammal_consensus_min5.nex
 ```
@@ -767,7 +774,7 @@ phylobuddy --generate_tree raxml -o nexus > mammal/mammal_consensus_min5.nex
 The naming of genes in the Casp2 and CFLAF orthogroups are very consistent, but both have one large cluster and then a second smaller cluster. Let's have a look at all of these sequences to see if we can identify the cause of the splits (using Casp12 as an outgroup):
 
 ```text
-$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa seqs --group group_0_11 group_0_12 group_0_13 group_0_14 group_0_15 | \
+$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa seqs --group mamm_0_11 mamm_0_12 mamm_0_13 mamm_0_14 mamm_0_15 | \
 alignbuddy --generate_alignment clustalo | \
 phylobuddy --generate_tree fasttree -o nexus > mammal/mamm_casps2_12_cflar.nex
 ```
@@ -777,52 +784,52 @@ phylobuddy --generate_tree fasttree -o nexus > mammal/mamm_casps2_12_cflar.nex
 Hmmm... Okay, the sequences in each cluster all seem to, well, _cluster_ together on the tree. The Casp2s are both most closely related to one another, as are the CFLARs. Once again, we might be tempted to fault RD-MCL for breaking up groups that should otherwise be combined, but have a look at the actual sequence alignment for the two Casp2 groups.
 
 ```text
-$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa seqs -g group_0_14_0 group_0_11 | \
+$: group_by_cluster mammal/final_clusters.txt mammal_casps.fa seqs -g mamm_0_14_0 mamm_0_11 | \
 alignbuddy -generate_alignment clustalo
 ```
 
 [<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casp2_align.png"  /></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_casp2_align.png)
 
 
-All of the sequences in group_0_14_0 are missing a large chunk off of their C-terminal end. The taxonomic distribution of the group  does not suggest an obvious evolutionary explanation (i.e., they are scattered throughout the distribution of group_0_11), so my guess is an issue with genome assembly/annotation. As an example, there is a large assembly gap following the annotated _Leptonychotes weddellii_ Casp2 gene:
+All of the sequences in mamm_0_14_0 are missing a large chunk off of their C-terminal end. The taxonomic distribution of the group  does not suggest an obvious evolutionary explanation (i.e., they are scattered throughout the distribution of mamm_0_11), so my guess is an issue with genome assembly/annotation. As an example, there is a large assembly gap following the annotated _Leptonychotes weddellii_ Casp2 gene:
 
 [<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/assembly_gap.png" /></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/assembly_gap.png)
 
-Given this obvious issue, I would personally leave these clusters separated, or even go so far as to remove the group_0_14_0 sequences completely from the dataset; if we suspect that the issue is technical and not real biology, there is little reason to pollute our carefully curated orthogroups with extra noise.
+Given this obvious issue, I would personally leave these clusters separated, or even go so far as to remove the mamm_0_14_0 sequences completely from the dataset; if we suspect that the issue is technical and not real biology, there is little reason to pollute our carefully curated orthogroups with extra noise.
 
 The CFLAR clusters do not show the same problem:
 
 [<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_cflar_align.png" /></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/mamm_cflar_align.png)
 
-Nothing really looks amiss, except maybe the long C-terminal end of Jjac-XP_004653783.2. It's probably safe to merge group_0_13 and group_0_15 into a single orthogroup, but we can further test if it's appropriate using the [merge_orthogroups](merge_orthogroups) tool. 
+Nothing really looks amiss, except maybe the long C-terminal end of Jjac-XP_004653783.2. It's probably safe to merge mamm_0_13 and mamm_0_15 into a single orthogroup, but we can further test if it's appropriate using the [merge_orthogroups](merge_orthogroups) tool. 
 
 ```text
-$: merge_orthogroups mammal group_0_15
+$: merge_orthogroups mammal mamm_0_15
 ```
 
 [<p align="center"><img src="https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/merge_group_0_15.png"  width=50%/></p>](https://raw.githubusercontent.com/biologyguy/RD-MCL/master/tutorial/images/merge_group_0_15.png)
 
-The best cluster that group_0_15 could be merged with has been identified as group_0_13, as we expected, and it's all green.
+The best cluster that mamm_0_15 could be merged with has been identified as mamm_0_13, as we expected, and it's all green.
  We can go ahead and merge it by re-running `merge_orthogroups` with the `--merge` flag.
  
 ```text
-$: merge_orthogroups mammal group_0_15 --merge group_0_13
+$: merge_orthogroups mammal mamm_0_15 --merge mamm_0_13
 ```
 
 You will be prompted to confirm the merge, following which the final_clusters.txt file will be updated.
 
 ```text
 BEFORE MERGE:
-group_0_13  63.7586 Anan-XP_021523112.1 Bmut-XP_005909895.2 Btau-NP_001012281.1 Cang-XP_011805399.1 Casi-XP_006862049.1
+mamm_0_13  63.7586 Anan-XP_021523112.1 Bmut-XP_005909895.2 Btau-NP_001012281.1 Cang-XP_011805399.1 Casi-XP_006862049.1
 Ccri-XP_004674885.2 Chir-NP_001272571.1 Csyr-XP_021574597.1 Dord-XP_012867414.1 Eedw-XP_006889143.1 Efus-XP_008144686.1
 Etel-XP_004701801.1 Hsap-NP_003870.4    Lwed-XP_006745969.1 Mput-XP_004764213.1 Nsch-XP_021559060.1 Oafe-XP_007933391.1
 Opri-XP_012781194.1 Pabe-NP_001125140.1 Phod-XP_005980242.1 Sara-XP_004601467.1 Sscr-NP_001001628.1 Tman-XP_004378275.2
 
-group_0_15  14.1775 Jjac-XP_004653783.2 Mcar-XP_021016969.1 Mmus-NP_997536.1    Moch-XP_013208909.1 Mpah-XP_021054181.1
+mamm_0_15  14.1775 Jjac-XP_004653783.2 Mcar-XP_021016969.1 Mmus-NP_997536.1    Moch-XP_013208909.1 Mpah-XP_021054181.1
 Mung-XP_021507853.1 Rnor-NP_001029036.1
 
 AFTER MERGE:
-group_0_13  85.551  Anan-XP_021523112.1 Bmut-XP_005909895.2 Btau-NP_001012281.1 Cang-XP_011805399.1 Casi-XP_006862049.1
+mamm_0_13  85.551  Anan-XP_021523112.1 Bmut-XP_005909895.2 Btau-NP_001012281.1 Cang-XP_011805399.1 Casi-XP_006862049.1
 Ccri-XP_004674885.2 Chir-NP_001272571.1 Csyr-XP_021574597.1 Dord-XP_012867414.1 Eedw-XP_006889143.1 Efus-XP_008144686.1
 Etel-XP_004701801.1 Hsap-NP_003870.4    Jjac-XP_004653783.2 Lwed-XP_006745969.1 Mcar-XP_021016969.1 Mmus-NP_997536.1
 Moch-XP_013208909.1 Mpah-XP_021054181.1 Mput-XP_004764213.1 Mung-XP_021507853.1 Nsch-XP_021559060.1 Oafe-XP_007933391.1
@@ -864,19 +871,19 @@ FwdScore within clusters: 289.924 - 766.872
 
 Testing Ggar-xyz123foo
 Group        Size  R² 95%-CI        Forward 95%-CI
-group_0_1    47    0.5124 - 0.5459  59.71 - 77.03
-group_0_3    45    0.0108 - 0.0156  5.56  - 9.06
-group_0_0_0  56    0.0019 - 0.0073  -0.72 - 4.65
-group_0_7    38    0.0075 - 0.0173  -6.44 - 2.54
-group_0_4    45    0.0096 - 0.0157  -6.46 - 2.43
-group_0_11   7     0.0010 - 0.0069  -6.76 - -3.83
-group_0_6    42    0.0131 - 0.0203  -7.49 - -2.62
-group_0_5    42    0.0157 - 0.0198  -7.68 - -6.42
-group_0_8    33    0.0098 - 0.0200  -8.66 - -6.14
-group_0_12   6     0.0092 - 0.0180  -8.89 - -7.41
-group_0_2    46    0.0192 - 0.0262  -9.21 - -5.59
-group_0_10   19    0.0072 - 0.0135  -9.44 - -5.2
-group_0_9    27    0.0105 - 0.0157  -9.48 - -6.51
+bird_0_1    47    0.5124 - 0.5459  59.71 - 77.03
+bird_0_3    45    0.0108 - 0.0156  5.56  - 9.06
+bird_0_0_0  56    0.0019 - 0.0073  -0.72 - 4.65
+bird_0_7    38    0.0075 - 0.0173  -6.44 - 2.54
+bird_0_4    45    0.0096 - 0.0157  -6.46 - 2.43
+bird_0_11   7     0.0010 - 0.0069  -6.76 - -3.83
+bird_0_6    42    0.0131 - 0.0203  -7.49 - -2.62
+bird_0_5    42    0.0157 - 0.0198  -7.68 - -6.42
+bird_0_8    33    0.0098 - 0.0200  -8.66 - -6.14
+bird_0_12   6     0.0092 - 0.0180  -8.89 - -7.41
+bird_0_2    46    0.0192 - 0.0262  -9.21 - -5.59
+bird_0_10   19    0.0072 - 0.0135  -9.44 - -5.2
+bird_0_9    27    0.0105 - 0.0157  -9.48 - -6.51
 ```
 
 This sequence is really divergent . 
