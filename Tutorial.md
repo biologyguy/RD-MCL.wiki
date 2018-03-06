@@ -144,7 +144,7 @@ DbBuddy> show 100
 Many of the records are alternate splice variants/isoforms. Although this is useful information in many contexts, splice variants are not homologs (they are literally the same gene!), so they need to be filtered down to a representative transcript. Let's remove everything except the primary variants, and also get rid of anything marked as partial or LOW QUALITY.
 
 ```text
-DbBuddy> remove "[iI]soform (X1[0-9]|X[2-9])" "[iI]soform (1[0-9]|[2-9])" "[iI]soform [b-zB-Z]"
+DbBuddy> remove "[iI]soform (X1[0-9]|X[2-9])" "[iI]soform (1[0-9]|[2-9])" "[iI]soform ([b-zB-Z]|A[b-zB-Z]+)"
 
 DbBuddy> remove "LOW QUALITY PROTEIN" "partial"
 ```
@@ -189,10 +189,8 @@ $: seqbuddy refseq_casps.gb --taxonomic_breakdown 4
 ```
 
 ```text
-Eukaryota    2899
- |Metazoa    2899
- | |Arthropoda    10
- | | |Hexapoda    10
+Eukaryota    2889
+ |Metazoa    2889
  | |Echinodermata    34
  | | |Eleutherozoa    34
  | |Placozoa    1
@@ -220,7 +218,7 @@ Eukaryota    2899
  | | |Mollusca    130
 ```
 
-The first thing that should be jumping out at you is how unbalanced the taxonomic distribution is. There is currently a strong bias in our public databases towards vertebrates and, to a lesser extent, insects, so don't be fooled into thinking there is a dearth of caspases throughout broad swaths of the _Metazoa_; in reality, we just haven't sequenced them yet. 
+The first thing that should be jumping out at you is how unbalanced the taxonomic distribution is. There is currently a strong bias in our public databases towards vertebrates and certain orders of insects, so don't be fooled into thinking there is a dearth of caspases throughout broad swaths of the _Metazoa_; in reality, we just haven't sequenced them yet. 
 
 RD-MCL deals reasonably well with imbalances, but the final results will be much cleaner and easier to interpret if we focus on the clades with high coverage. Let's begin by digging deeper into the distribution within the chordates:
 
@@ -307,13 +305,63 @@ $: seqbuddy refseq_casps.gb --keep_taxa Archelosauria | seqbuddy --prepend_organ
 $: seqbuddy refseq_casps.gb --keep_taxa Mammalia | seqbuddy --prepend_organism --out_format fasta > mammal_casps.fa
 ```
 
-We'll also collect the _Arthropoda_ sequences as our fourth group. 
+Similarly, have a look at the _Arthropoda_:
 
 ```text
-$: seqbuddy refseq_casps.gb --keep_taxa Arthropoda | seqbuddy --prepend_organism --out_format fasta > arthropod_casps.fa
+$: seqbuddy refseq_casps.gb --keep_taxa Arthropoda | seqbuddy --taxonomic_breakdown 6
+
+Total: 599
+
+Eukaryota    589
+ |Metazoa    589
+ | |Ecdysozoa    589
+ | | |Arthropoda    589
+ | | | |Crustacea    12
+ | | | | |Malacostraca    12
+ | | | |Hexapoda    553
+ | | | | |Insecta    544
+ | | | | |Collembola    9
+ | | | |Chelicerata    24
+ | | | | |Merostomata    7
+ | | | | |Arachnida    17
 ```
 
-In each of the commands above, there is a final call to the SeqBuddy function `prepend_organism`. This creates and appends a species identifier (first character of the genus name, first three characters from the species, and an integer if there would otherwise be a naming conflict) to each gene in the data-set, as is required by RD-MCL. 
+Insects are making up the vast majority, so zoom in on them:
+
+```text
+seqbuddy refseq_casps.gb --keep_taxa Insecta | seqbuddy --taxonomic_breakdown 10
+
+Total: 554
+
+Eukaryota    544
+ |Metazoa    544
+ | |Ecdysozoa    544
+ | | |Arthropoda    544
+ | | | |Hexapoda    544
+ | | | | |Insecta    544
+ | | | | | |Pterygota    544
+ | | | | | | |Neoptera    544
+ | | | | | | | |Polyneoptera    3
+ | | | | | | | | |Dictyoptera    3
+ | | | | | | | |Paraneoptera    25
+ | | | | | | | | |Psocodea    4
+ | | | | | | | | |Hemiptera    21
+ | | | | | | | |Holometabola    516
+ | | | | | | | | |Lepidoptera    45
+ | | | | | | | | |Coleoptera    42
+ | | | | | | | | |Diptera    282
+ | | | | | | | | |Hymenoptera    147
+```
+
+Most of the coverage is in the _Diptera_ (flies) and _Hymenoptera_ (wasps/bees/ants), so grab out those two clades for further analysis as well:
+
+```text
+$: seqbuddy refseq_casps.gb --keep_taxa Diptera | seqbuddy --prepend_organism --out_format fasta > diptera_casps.fa
+
+$: seqbuddy refseq_casps.gb --keep_taxa Hymenoptera | seqbuddy --prepend_organism --out_format fasta > hymenoptera_casps.fa
+```
+
+Note that in each of the commands above, there is a final call to the SeqBuddy function `prepend_organism`. This creates and appends a species identifier (first character of the genus name, first three characters from the species, and an integer if there would otherwise be a naming conflict) to each gene in the data-set, as is required by RD-MCL. 
 
 ### Step 5: Run RD-MCL
 RD-MCL builds all-by-all similarity graphs among the sequences it is provided; this step can be very computationally expensive because these types of problems grow quadratically (i.e., doubling the number of sequences quadruples the runtime, at minimum). On my workstation, which runs 12 hyper-threaded processors, I can process 100 sequences in a few hours, while 800 sequences takes more than a week. If you have access to a cluster, I strongly recommend [parallelizing the job](Parallelizing-on-a-Cluster) for more than a couple hundred sequences.
