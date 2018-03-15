@@ -67,7 +67,7 @@ The other major non-python dependency required by RD-MCL is a multiple sequence 
 
 `$: conda install clustalo`
 
-Python packages that are required by RD-MCL (all are installable through `pip`):
+Here is a list of the python packages required by RD-MCL (all are installable through `pip`):
 
 * [BuddySuite](https://github.com/biologyguy/BuddySuite)
 * [biopython](http://biopython.org/)
