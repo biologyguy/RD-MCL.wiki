@@ -59,3 +59,19 @@ $: cd RD-MCL
 $: python3 setup.py install clean
 $: rdmcl -setup
 ```
+
+## Dependencies
+The more complicated dependencies will be installed for you when you run the setup command. These include [PSI-PRED](http://bioinf.cs.ucl.ac.uk/psipred/) and [HMMER3](http://hmmer.org/). Please note that RD-MCL requires a patched version of a program contained within the HMMER3 package that is not built/installed by any of the standard channels you may use to get HMMER3. You *MUST* run the RD-MCL setup script if you want to build this program, and you *NEED* this program to run RD-MCL... So please run the setup script!
+
+The other major non-python dependency required by RD-MCL is a multiple sequence alignment program supported by [AlignBuddy](https://github.com/biologyguy/BuddySuite/wiki/AB-Generate-alignment). The default and recommended program is [Clustal-Omega](http://www.clustal.org/omega/), which is easily installed using Conda:
+
+`$: conda install clustalo`
+
+Python packages that are required by RD-MCL (all are installable through `pip`):
+
+* [BuddySuite](https://github.com/biologyguy/BuddySuite)
+* [biopython](http://biopython.org/)
+* [numpy](http://www.numpy.org/)
+* [scipy](https://www.scipy.org/)
+* [pandas](https://pandas.pydata.org/)
+* [dill](https://github.com/uqfoundation/dill)
